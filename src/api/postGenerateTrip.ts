@@ -10,12 +10,14 @@ interface postGenerateTripReqInterface {
 }
 
 const postGenerateTrip = async (
-  postGenerateTripReq: postGenerateTripReqInterface
+  postGenerateTripReq: postGenerateTripReqInterface,
+  signal?: AbortSignal
 ): Promise<string> => {
   const { data } = await axios.post(
     `${import.meta.env.VITE_API_URL}/generate`,
     postGenerateTripReq,
-    { timeout: 60000 }
+    // generous timeout: the backend host can take a while to wake from idle
+    { timeout: 90000, signal }
   );
   return data;
 };

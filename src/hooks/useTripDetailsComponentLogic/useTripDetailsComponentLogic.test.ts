@@ -1,5 +1,5 @@
 import { useAuth, useUser } from '@clerk/clerk-react';
-import { renderHook } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { useAtomValue } from 'jotai';
 import { useFormContext } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
@@ -123,8 +123,8 @@ describe('useTripDetailsComponentLogic', () => {
       expect(mockNavigate).not.toHaveBeenCalledWith('/trips');
     });
 
-    it('should throw an error if tripDetails is undefined', async () => {
-      mockGetTripDetailsValues.mockReturnValue({ tripDetails: undefined });
+    it('should show an error and not save if tripDetails is empty', async () => {
+      mockGetTripDetailsValues.mockReturnValue({ tripDetails: '   ' });
 
       const { result } = renderHook(() =>
         useTripDetailsComponentLogic({
@@ -132,9 +132,43 @@ describe('useTripDetailsComponentLogic', () => {
         })
       );
 
-      await expect(result.current.saveTrip()).rejects.toThrow(
-        'Trip details is undefined'
+      await result.current.saveTrip();
+
+      expect(mockOpenSnackbar).toHaveBeenCalledWith({
+        severity: 'error',
+        description: 'Your itinerary is empty. Add some details before saving.',
+      });
+      expect(mockPostSaveTrip).not.toHaveBeenCalled();
+    });
+
+    it('should only save once when clicked twice quickly', async () => {
+      let resolveSave: () => void = () => {};
+      mockPostSaveTrip.mockReturnValue(
+        new Promise<void>((resolve) => {
+          resolveSave = resolve;
+        })
       );
+
+      const { result } = renderHook(() =>
+        useTripDetailsComponentLogic({
+          getMainFormValues: mockGetMainFormValues,
+        })
+      );
+
+      let firstSave: Promise<void> = Promise.resolve();
+      act(() => {
+        firstSave = result.current.saveTrip();
+        result.current.saveTrip();
+      });
+      await waitFor(() => expect(result.current.isSaving).toBe(true));
+
+      await act(async () => {
+        resolveSave();
+        await firstSave;
+      });
+
+      expect(mockPostSaveTrip).toHaveBeenCalledTimes(1);
+      expect(result.current.isSaving).toBe(false);
     });
   });
 

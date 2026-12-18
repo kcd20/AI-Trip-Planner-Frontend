@@ -91,4 +91,17 @@ describe('TripPdfComponent', () => {
       screen.getByText(new RegExp(escapeRegExp(mockTripData.tripDetails), 'i'))
     ).toBeInTheDocument();
   });
+
+  it('renders markdown trip details without the markdown symbols', () => {
+    const { container } = render(
+      <TripPdfComponent
+        {...mockTripData}
+        tripDetails={'### **Day 1**\n*   **9:00 AM:** Senso-ji\n---'}
+      />
+    );
+
+    expect(container).toHaveTextContent('Day 1');
+    expect(container).toHaveTextContent('•9:00 AM: Senso-ji');
+    expect(container).not.toHaveTextContent(/\*\*|###|---/);
+  });
 });

@@ -5,6 +5,7 @@ import {
   UseFormGetValues,
   UseFormHandleSubmit,
   UseFormReset,
+  useWatch,
 } from 'react-hook-form';
 
 import theme from '../../config/theme';
@@ -13,6 +14,7 @@ import { disableActionsAtom, tripDetailsAtom } from '../../store/atoms';
 import TravelFormInterface from '../../types/TravelFormInterface';
 import ButtonComponent from '../common/ButtonComponent/ButtonComponent';
 import FormComponent from '../FormComponent/FormComponent';
+import GeneratingTripComponent from '../GeneratingTripComponent/GeneratingTripComponent';
 import JapanMapComponent from '../JapanMapComponent/JapanMapComponent';
 
 const classes = {
@@ -51,36 +53,46 @@ const FormMapDisplayComponent: FC<FormMapDisplayComponentProps> = ({
 }) => {
   const isActionDisabled = useAtomValue(disableActionsAtom);
   const tripDetails = useAtomValue(tripDetailsAtom);
+  const destinations: string[] = useWatch({ name: 'destinations' }) ?? [];
 
-  const { onClickEdit, onClickGenerateTrip } = useFormMapDisplayComponentLogic({
-    getMainFormValues,
-    resetMainForm,
-    resetTripDetails,
-  });
+  const { onClickEdit, onClickGenerateTrip, onClickCancel } =
+    useFormMapDisplayComponentLogic({
+      getMainFormValues,
+      resetMainForm,
+      resetTripDetails,
+    });
 
   return (
-    <Box sx={classes.root}>
-      <Box sx={classes.form}>
-        <form
-          noValidate
-          onSubmit={handleSubmit(
-            tripDetails !== '' ? onClickEdit : onClickGenerateTrip
-          )}
-        >
-          <FormComponent />
+    <>
+      <Box sx={classes.root}>
+        <Box sx={classes.form}>
+          <form
+            noValidate
+            onSubmit={handleSubmit(
+              tripDetails !== '' ? onClickEdit : onClickGenerateTrip
+            )}
+          >
+            <FormComponent />
 
-          <Box sx={classes.buttonWrapper}>
-            <ButtonComponent
-              disabled={isActionDisabled}
-              text={tripDetails !== '' ? 'Edit Details' : 'Generate Trip'}
-              type="submit"
-              variant="contained"
-            />
-          </Box>
-        </form>
+            <Box sx={classes.buttonWrapper}>
+              <ButtonComponent
+                disabled={isActionDisabled}
+                text={tripDetails !== '' ? 'Edit Details' : 'Generate Trip'}
+                type="submit"
+                variant="contained"
+              />
+            </Box>
+          </form>
+        </Box>
+        <JapanMapComponent />
       </Box>
-      <JapanMapComponent />
-    </Box>
+      {isActionDisabled && (
+        <GeneratingTripComponent
+          destinations={destinations}
+          onCancel={onClickCancel}
+        />
+      )}
+    </>
   );
 };
 

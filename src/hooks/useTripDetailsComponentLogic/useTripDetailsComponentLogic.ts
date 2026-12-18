@@ -3,7 +3,7 @@ import dayjs from 'dayjs';
 import timezone from 'dayjs/plugin/timezone';
 import utc from 'dayjs/plugin/utc';
 import { useAtomValue } from 'jotai';
-import { RefObject, useEffect, useRef } from 'react';
+import { RefObject, useEffect, useRef, useState } from 'react';
 import { useFormContext, UseFormGetValues } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 
@@ -21,6 +21,7 @@ interface UseTripPlannerPageLogicParamsInterface {
 }
 interface UseTripPlannerPageLogicReturnInterface {
   isSignedIn: boolean;
+  isSaving: boolean;
   saveTrip: () => Promise<void>;
   tripDetailsRef: RefObject<HTMLDivElement | null>;
   loginAndSave: () => void;
@@ -34,6 +35,9 @@ const useTripDetailsComponentLogic = ({
   const { isSignedIn } = useUser();
   const { openSnackbar } = useSnackbar();
   const tripDetailsRef = useRef<HTMLDivElement>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  // a ref as well as state, so a fast double click can't start two saves
+  const isSavingRef = useRef(false);
 
   const tripDetails = useAtomValue(tripDetailsAtom);
 
@@ -41,6 +45,10 @@ const useTripDetailsComponentLogic = ({
     useFormContext();
 
   const saveTrip = async () => {
+    if (isSavingRef.current) {
+      return;
+    }
+
     const {
       destinations,
       lengthOfTrip,
@@ -52,10 +60,16 @@ const useTripDetailsComponentLogic = ({
 
     const { tripDetails: tripDetailsFormValue } = getTripDetailsValues();
 
-    if (!tripDetailsFormValue) {
-      throw new Error('Trip details is undefined');
+    if (!tripDetailsFormValue?.trim()) {
+      openSnackbar({
+        severity: 'error',
+        description: 'Your itinerary is empty. Add some details before saving.',
+      });
+      return;
     }
 
+    isSavingRef.current = true;
+    setIsSaving(true);
     try {
       const token = await getToken();
       await postSaveTrip(
@@ -82,6 +96,9 @@ const useTripDetailsComponentLogic = ({
         severity: 'error',
         description: 'There was an error saving your trip. Please try again.',
       });
+    } finally {
+      isSavingRef.current = false;
+      setIsSaving(false);
     }
   };
 
@@ -134,6 +151,7 @@ const useTripDetailsComponentLogic = ({
 
   return {
     isSignedIn: isSignedIn ?? false,
+    isSaving,
     saveTrip,
     tripDetailsRef,
     loginAndSave,

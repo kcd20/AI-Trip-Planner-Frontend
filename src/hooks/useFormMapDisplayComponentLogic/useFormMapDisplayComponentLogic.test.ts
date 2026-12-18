@@ -1,5 +1,6 @@
 import { useAuth } from '@clerk/clerk-react';
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
+import { AxiosError, AxiosHeaders, CanceledError } from 'axios';
 import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat'; // Import the plugin
 import { useLocation } from 'react-router-dom';
@@ -15,7 +16,7 @@ import {
   openModalAtom,
   tripDetailsAtom,
 } from '../../store/atoms';
-import useLoader from '../useLoader/useLoader';
+import { GENERATE_TRIP_ERROR_MESSAGES } from '../../utils/getGenerateTripErrorMessage/getGenerateTripErrorMessage';
 import useSnackbar from '../useSnackbar/useSnackbar';
 
 import useFormMapDisplayComponentLogic from './useFormMapDisplayComponentLogic';
@@ -34,13 +35,6 @@ vi.mock('../../api/getTrip', () => ({
 
 vi.mock('../../api/postGenerateTrip', () => ({
   default: vi.fn(),
-}));
-
-vi.mock('../useLoader/useLoader', () => ({
-  default: vi.fn(() => ({
-    openLoader: vi.fn(),
-    closeLoader: vi.fn(),
-  })),
 }));
 
 vi.mock('../useSnackbar/useSnackbar', () => ({
@@ -98,10 +92,6 @@ describe('useFormMapDisplayComponentLogic', () => {
     vi.clearAllMocks();
     scrollToSpy.mockClear();
 
-    (useLoader as Mock).mockReturnValue({
-      openLoader: vi.fn(),
-      closeLoader: vi.fn(),
-    });
     (useSnackbar as Mock).mockReturnValue({
       openSnackbar: vi.fn(),
     });
@@ -135,16 +125,21 @@ describe('useFormMapDisplayComponentLogic', () => {
 
       expect(mockSetDisableActions).toHaveBeenCalledWith(true);
 
-      expect(postGenerateTrip).toHaveBeenCalledWith({
-        destinations: ['Tokyo'],
-        lengthOfTrip: 5,
-        arrivalAirport: 'Kansai International Airport (KIX)',
-        departureAirport: 'Narita International Airport (NRT)',
-        timeOfArrival: dayjs('2025-07-01T10:00:00').format(TIME_DISPLAY_FORMAT),
-        timeOfDeparture: dayjs('2025-07-06T15:00:00').format(
-          TIME_DISPLAY_FORMAT
-        ),
-      });
+      expect(postGenerateTrip).toHaveBeenCalledWith(
+        {
+          destinations: ['Tokyo'],
+          lengthOfTrip: 5,
+          arrivalAirport: 'Kansai International Airport (KIX)',
+          departureAirport: 'Narita International Airport (NRT)',
+          timeOfArrival: dayjs('2025-07-01T10:00:00').format(
+            TIME_DISPLAY_FORMAT
+          ),
+          timeOfDeparture: dayjs('2025-07-06T15:00:00').format(
+            TIME_DISPLAY_FORMAT
+          ),
+        },
+        expect.any(AbortSignal)
+      );
 
       expect(mockSetTripDetails).toHaveBeenCalledWith(mockTripDetailsResponse);
       expect(mockSetDisableForm).toHaveBeenCalledWith(true);
@@ -185,6 +180,103 @@ describe('useFormMapDisplayComponentLogic', () => {
       expect(mockSetDisableForm).not.toHaveBeenCalledWith(true);
 
       expect(mockSetDisableActions).toHaveBeenCalledWith(false);
+    });
+
+    it('should show the rate limited message when the backend returns 429', async () => {
+      mockGetMainFormValues.mockReturnValue({
+        destinations: ['Tokyo'],
+        lengthOfTrip: 5,
+      });
+      (postGenerateTrip as Mock).mockRejectedValue(
+        new AxiosError(
+          'Too Many Requests',
+          'ERR_BAD_REQUEST',
+          undefined,
+          null,
+          {
+            status: 429,
+            statusText: 'Too Many Requests',
+            data: {},
+            headers: {},
+            config: { headers: new AxiosHeaders() },
+          }
+        )
+      );
+
+      const { result } = renderHook(() =>
+        useFormMapDisplayComponentLogic({
+          getMainFormValues: mockGetMainFormValues,
+          resetMainForm: mockResetMainForm,
+          resetTripDetails: mockResetTripDetails,
+        })
+      );
+
+      await result.current.onClickGenerateTrip();
+
+      expect(useSnackbar().openSnackbar).toHaveBeenCalledWith({
+        severity: 'error',
+        description: GENERATE_TRIP_ERROR_MESSAGES.rateLimited,
+      });
+    });
+
+    it('should abort the request on cancel without showing an error', async () => {
+      mockGetMainFormValues.mockReturnValue({
+        destinations: ['Tokyo'],
+        lengthOfTrip: 5,
+      });
+      (postGenerateTrip as Mock).mockImplementation(
+        (_req, signal: AbortSignal) =>
+          new Promise((_resolve, reject) => {
+            signal.addEventListener('abort', () => reject(new CanceledError()));
+          })
+      );
+
+      const { result } = renderHook(() =>
+        useFormMapDisplayComponentLogic({
+          getMainFormValues: mockGetMainFormValues,
+          resetMainForm: mockResetMainForm,
+          resetTripDetails: mockResetTripDetails,
+        })
+      );
+
+      let generatePromise: Promise<void> = Promise.resolve();
+      act(() => {
+        generatePromise = result.current.onClickGenerateTrip();
+      });
+      act(() => {
+        result.current.onClickCancel();
+      });
+      await generatePromise;
+
+      const signal: AbortSignal = (postGenerateTrip as Mock).mock.calls[0][1];
+      expect(signal.aborted).toBe(true);
+      expect(useSnackbar().openSnackbar).not.toHaveBeenCalled();
+      expect(mockSetTripDetails).not.toHaveBeenCalled();
+      expect(mockSetDisableActions).toHaveBeenLastCalledWith(false);
+    });
+
+    it('should abort an in-flight request when unmounted', () => {
+      mockGetMainFormValues.mockReturnValue({
+        destinations: ['Tokyo'],
+        lengthOfTrip: 5,
+      });
+      (postGenerateTrip as Mock).mockReturnValue(new Promise(() => {}));
+
+      const { result, unmount } = renderHook(() =>
+        useFormMapDisplayComponentLogic({
+          getMainFormValues: mockGetMainFormValues,
+          resetMainForm: mockResetMainForm,
+          resetTripDetails: mockResetTripDetails,
+        })
+      );
+
+      act(() => {
+        result.current.onClickGenerateTrip();
+      });
+      unmount();
+
+      const signal: AbortSignal = (postGenerateTrip as Mock).mock.calls[0][1];
+      expect(signal.aborted).toBe(true);
     });
   });
 

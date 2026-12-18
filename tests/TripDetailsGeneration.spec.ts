@@ -40,7 +40,10 @@ test('Trip details are generated with the form details provided', async ({
   await page.waitForResponse(
     'https://ai-trip-planner-backend-z72w.onrender.com/generate'
   );
-  await expect(page.getByRole('textbox', { name: 'Trip Details' })).toHaveValue(
+  await expect(page.getByTestId('ItineraryMarkdownComponent')).toContainText(
     /Tokyo|Osaka/
   );
+  await expect(
+    page.getByTestId('ItineraryMarkdownComponent')
+  ).not.toContainText('**');
 });

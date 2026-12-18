@@ -1,7 +1,7 @@
 import { useAuth } from '@clerk/clerk-react';
 import dayjs from 'dayjs';
 import { useSetAtom } from 'jotai';
-import { useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { UseFormGetValues, UseFormReset } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
 
@@ -16,7 +16,7 @@ import {
   tripDetailsAtom,
 } from '../../store/atoms';
 import TravelFormInterface from '../../types/TravelFormInterface';
-import useLoader from '../useLoader/useLoader';
+import getGenerateTripErrorMessage from '../../utils/getGenerateTripErrorMessage/getGenerateTripErrorMessage';
 import useSnackbar from '../useSnackbar/useSnackbar';
 
 interface UseFormMapDisplayComponentLogicParamsInterface {
@@ -30,6 +30,7 @@ interface UseFormMapDisplayComponentLogicParamsInterface {
 interface UseFormMapDisplayComponentLogicReturnInterface {
   onClickEdit: () => void;
   onClickGenerateTrip: () => Promise<void>;
+  onClickCancel: () => void;
 }
 
 const useFormMapDisplayComponentLogic = ({
@@ -37,8 +38,6 @@ const useFormMapDisplayComponentLogic = ({
   resetMainForm,
   resetTripDetails,
 }: UseFormMapDisplayComponentLogicParamsInterface): UseFormMapDisplayComponentLogicReturnInterface => {
-  const { openLoader: openWatchLoader, closeLoader: closeWatchLoader } =
-    useLoader('watch');
   const { openSnackbar } = useSnackbar();
   const { getToken } = useAuth();
   const { state } = useLocation();
@@ -49,8 +48,11 @@ const useFormMapDisplayComponentLogic = ({
   const setDisableForm = useSetAtom(disableFormAtom);
   const setTripDetails = useSetAtom(tripDetailsAtom);
 
+  const abortControllerRef = useRef<AbortController | null>(null);
+
   const onClickGenerateTrip = async () => {
-    openWatchLoader();
+    const abortController = new AbortController();
+    abortControllerRef.current = abortController;
     setDisableAction(true);
     const {
       destinations,
@@ -62,31 +64,40 @@ const useFormMapDisplayComponentLogic = ({
     } = getMainFormValues();
 
     try {
-      const data = await postGenerateTrip({
-        destinations,
-        lengthOfTrip,
-        arrivalAirport,
-        departureAirport,
-        timeOfArrival: timeOfArrival
-          ? dayjs(timeOfArrival).format(TIME_DISPLAY_FORMAT)
-          : undefined,
-        timeOfDeparture: timeOfDeparture
-          ? dayjs(timeOfDeparture).format(TIME_DISPLAY_FORMAT)
-          : undefined,
-      });
+      const data = await postGenerateTrip(
+        {
+          destinations,
+          lengthOfTrip,
+          arrivalAirport,
+          departureAirport,
+          timeOfArrival: timeOfArrival
+            ? dayjs(timeOfArrival).format(TIME_DISPLAY_FORMAT)
+            : undefined,
+          timeOfDeparture: timeOfDeparture
+            ? dayjs(timeOfDeparture).format(TIME_DISPLAY_FORMAT)
+            : undefined,
+        },
+        abortController.signal
+      );
       setTripDetails(data);
       setDisableForm(true);
     } catch (error) {
-      openSnackbar({
-        severity: 'error',
-        description:
-          'There was an error generating your trip. Please try again.',
-      });
+      const description = getGenerateTripErrorMessage(error);
+      if (description) {
+        openSnackbar({ severity: 'error', description });
+      }
     } finally {
+      abortControllerRef.current = null;
       setDisableAction(false);
-      closeWatchLoader();
     }
   };
+
+  const onClickCancel = useCallback(() => {
+    abortControllerRef.current?.abort();
+  }, []);
+
+  /** stop an in-flight generation if the user leaves the page */
+  useEffect(() => () => abortControllerRef.current?.abort(), []);
 
   const onClickEdit = () => {
     setModalProps({
@@ -159,6 +170,7 @@ const useFormMapDisplayComponentLogic = ({
   return {
     onClickGenerateTrip,
     onClickEdit,
+    onClickCancel,
   };
 };
 
