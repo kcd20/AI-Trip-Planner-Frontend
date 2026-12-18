@@ -27,7 +27,7 @@ const WizardStepperComponent: FC = () => {
         >
           <StepButton
             aria-current={index === stepIndex ? 'step' : undefined}
-            optional={step.optional ? 'Optional' : undefined}
+            optional={step.optional ? '(Optional)' : undefined}
             onClick={() => goTo(index)}
           >
             {step.label}
