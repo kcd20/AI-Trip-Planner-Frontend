@@ -1,4 +1,5 @@
-import { Autocomplete, TextField } from '@mui/material';
+import Autocomplete from '@mui/material/Autocomplete';
+import TextField from '@mui/material/TextField';
 import { FC } from 'react';
 import {
   Controller,
@@ -19,6 +20,8 @@ interface MultiSelectFieldProps {
       >
     | undefined;
   disabled?: boolean;
+  placeholder?: string;
+  error?: boolean;
 }
 
 const MultiAutoCompleteBase: FC<MultiSelectFieldProps> = ({
@@ -28,6 +31,8 @@ const MultiAutoCompleteBase: FC<MultiSelectFieldProps> = ({
   required = false,
   rules,
   disabled = false,
+  placeholder,
+  error = false,
 }) => {
   const { control } = useFormContext();
 
@@ -44,8 +49,15 @@ const MultiAutoCompleteBase: FC<MultiSelectFieldProps> = ({
           getOptionLabel={(option) => option}
           options={options}
           renderInput={(params) => (
-            <TextField {...params} label={label} required={required} />
+            <TextField
+              {...params}
+              error={error}
+              label={label}
+              placeholder={field.value?.length ? undefined : placeholder}
+              required={required}
+            />
           )}
+          slotProps={{ chip: { color: 'primary', size: 'small' } }}
           sx={{ width: '100%' }}
           onChange={(_event, value) => field.onChange(value)}
         />

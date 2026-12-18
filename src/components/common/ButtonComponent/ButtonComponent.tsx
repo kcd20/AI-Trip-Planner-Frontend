@@ -1,44 +1,36 @@
 import Button from '@mui/material/Button';
-import Typography from '@mui/material/Typography';
-import { CSSProperties, FC } from 'react';
-
-import theme from '../../../config/theme';
-
-const classes = {
-  button: {
-    textTransform: 'none',
-    padding: '1rem 2rem',
-    borderRadius: '0.5rem',
-    [theme.breakpoints.down('sm')]: {
-      width: '100%',
-    },
-  } as CSSProperties,
-} as const;
+import { FC, ReactNode } from 'react';
 
 interface ButtonComponentProps {
   text: string;
-  variant: 'contained' | 'outlined';
+  variant: 'contained' | 'outlined' | 'text';
+  color?: 'primary' | 'secondary' | 'error';
   onClick?: () => void;
   disabled?: boolean;
   type?: 'button' | 'submit' | 'reset' | undefined;
+  startIcon?: ReactNode;
 }
 
+/** a themed MUI button; styling comes from the theme's MuiButton overrides */
 const ButtonComponent: FC<ButtonComponentProps> = ({
   text,
   variant,
+  color = 'primary',
   onClick,
   disabled = false,
   type,
+  startIcon,
 }) => {
   return (
     <Button
+      color={color}
       disabled={disabled}
-      sx={classes.button}
+      startIcon={startIcon}
       type={type}
       variant={variant}
       onClick={onClick}
     >
-      <Typography fontWeight={700}>{text}</Typography>
+      {text}
     </Button>
   );
 };

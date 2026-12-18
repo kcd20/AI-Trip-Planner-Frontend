@@ -17,10 +17,9 @@ describe('NavbarTitleComponent', () => {
     mockOnClickLandingPage.mockClear();
   });
 
-  it('renders the AirplanemodeActiveIcon', () => {
+  it('renders the logo mark, hidden from screen readers', () => {
     render(<NavbarTitleComponent />);
-    const iconElement = screen.getByTestId('AirplanemodeActiveIcon');
-    expect(iconElement).toBeInTheDocument();
+    expect(screen.getByText('旅')).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('renders the correct title text', () => {

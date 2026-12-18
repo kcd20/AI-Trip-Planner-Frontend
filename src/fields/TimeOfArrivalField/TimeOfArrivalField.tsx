@@ -1,9 +1,8 @@
-import { Box } from '@mui/material';
+import Box from '@mui/material/Box';
 import { useAtomValue } from 'jotai';
 import { FC } from 'react';
 
 import { disableActionsAtom, disableFormAtom } from '../../store/atoms';
-
 import TimePickerBase from '../base/TimePickerBase';
 
 const TimeOfArrivalField: FC = () => {
@@ -14,7 +13,7 @@ const TimeOfArrivalField: FC = () => {
       <TimePickerBase
         disabled={disableForm || isActionOnGoing}
         fieldName="timeOfArrival"
-        label="Time of Arrival"
+        label="Arrival time"
       />
     </Box>
   );

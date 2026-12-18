@@ -24,7 +24,7 @@ describe('NavbarSavedTripsComponent', () => {
     render(<NavbarSavedTripsComponent />);
 
     const buttonComponent = screen.getByRole('button', {
-      name: 'Saved Trips',
+      name: 'Saved trips',
     });
 
     fireEvent.click(buttonComponent);

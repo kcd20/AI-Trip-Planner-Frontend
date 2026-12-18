@@ -39,10 +39,10 @@ describe('NavbarLoginComponent', () => {
     expect(screen.getByText('UserButton')).toBeInTheDocument();
   });
 
-  it('should render Login / Register button if user is not signed in', () => {
+  it('should render the Log in / Register button if user is not signed in', () => {
     mockIsSignedIn.mockReturnValue(false);
     render(<NavbarLoginComponent />);
-    expect(screen.getByText('Login / Register')).toBeInTheDocument();
+    expect(screen.getByText('Log in / Register')).toBeInTheDocument();
   });
 
   // TODO add test for mobile components

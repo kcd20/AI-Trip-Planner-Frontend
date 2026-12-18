@@ -113,16 +113,10 @@ const useTripDetailsComponentLogic = ({
     }
   }, [resetTripDetails, tripDetails]);
 
-  /** to scroll to the trip details section */
+  /** back to the top, where the trip summary sits above the itinerary */
   useEffect(() => {
     if (tripDetails && tripDetailsRef.current) {
-      const targetPosition =
-        tripDetailsRef.current.getBoundingClientRect().top +
-        window.scrollY -
-        20;
-      setTimeout(() => {
-        window.scrollTo({ top: targetPosition, behavior: 'smooth' });
-      }, 500);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }, [tripDetails]);
 

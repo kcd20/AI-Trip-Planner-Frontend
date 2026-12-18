@@ -95,3 +95,12 @@ export const TIME_DISPLAY_FORMAT = 'hh:mm a';
 export const PENDING_TRIP_STORAGE_KEY = 'savedTrip';
 export const DATE_TIME_DISPLAY_FORMAT = 'DD MMM YYYY, hh:mm a';
 export const DATE_DISPLAY_FORMAT = 'DD MMM YYYY';
+
+/** highlighted on the full tile map */
+export const POPULAR_PREFECTURES = [
+  'Tokyo',
+  'Kyoto',
+  'Osaka',
+  'Hokkaido',
+  'Fukuoka',
+];

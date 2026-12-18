@@ -1,4 +1,4 @@
-import { TextField } from '@mui/material';
+import TextField from '@mui/material/TextField';
 import React from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
 
@@ -7,6 +7,8 @@ interface TextFieldProps {
   fieldName: string;
   required?: boolean;
   disabled?: boolean;
+  minRows?: number;
+  helperText?: string;
 }
 
 const TextAreaBase = ({
@@ -14,6 +16,8 @@ const TextAreaBase = ({
   fieldName,
   required = false,
   disabled = false,
+  minRows,
+  helperText,
 }: TextFieldProps): React.ReactNode => {
   const { control } = useFormContext();
   return (
@@ -25,7 +29,9 @@ const TextAreaBase = ({
           {...field}
           multiline
           disabled={disabled}
+          helperText={helperText}
           label={label}
+          minRows={minRows}
           required={required}
           sx={{ width: '100%' }}
           variant="outlined"

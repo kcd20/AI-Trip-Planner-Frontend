@@ -4,10 +4,9 @@ import { CSSProperties, FC } from 'react';
 
 const classes = {
   root: {
-    position: 'absolute',
-    top: '50%',
-    left: '50%',
-    transform: 'translate(-50%, -50%)',
+    display: 'flex',
+    justifyContent: 'center',
+    padding: '48px 16px',
   } as CSSProperties,
 } as const;
 

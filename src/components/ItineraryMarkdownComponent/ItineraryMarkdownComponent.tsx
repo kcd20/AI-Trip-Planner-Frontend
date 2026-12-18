@@ -10,54 +10,70 @@ import Markdown, { Components } from 'react-markdown';
  * react-markdown ignores raw HTML by default, so model output
  * cannot inject markup into the page.
  */
+const headingSx = { mt: 0, mb: 1, '* + &': { mt: 2.5 } };
+
 const components: Components = {
   h1: ({ children }) => (
-    <Typography component="h2" fontWeight={700} mb={2} mt={3} variant="h5">
+    <Typography component="h3" sx={headingSx} variant="subtitle1">
       {children}
     </Typography>
   ),
   h2: ({ children }) => (
-    <Typography component="h3" fontWeight={700} mb={1.5} mt={3} variant="h6">
+    <Typography component="h3" sx={headingSx} variant="subtitle1">
       {children}
     </Typography>
   ),
   h3: ({ children }) => (
-    <Typography component="h3" fontWeight={700} mb={1.5} mt={3} variant="h6">
+    <Typography component="h3" sx={headingSx} variant="subtitle1">
       {children}
     </Typography>
   ),
   h4: ({ children }) => (
-    <Typography
-      component="h4"
-      fontWeight={700}
-      mb={1}
-      mt={2}
-      variant="subtitle1"
-    >
+    <Typography component="h4" sx={headingSx} variant="subtitle1">
       {children}
     </Typography>
   ),
   p: ({ children }) => (
-    <Typography mb={1.5} variant="body1">
+    <Typography sx={{ mb: 1.5, '&:last-child': { mb: 0 } }} variant="body1">
       {children}
     </Typography>
   ),
   ul: ({ children }) => (
-    <Box component="ul" sx={{ pl: 3, mt: 0, mb: 1.5 }}>
+    <Box
+      component="ul"
+      sx={{ pl: 2.75, mt: 0, mb: 1.5, '&:last-child': { mb: 0 } }}
+    >
       {children}
     </Box>
   ),
   ol: ({ children }) => (
-    <Box component="ol" sx={{ pl: 3, mt: 0, mb: 1.5 }}>
+    <Box
+      component="ol"
+      sx={{ pl: 2.75, mt: 0, mb: 1.5, '&:last-child': { mb: 0 } }}
+    >
       {children}
     </Box>
   ),
   li: ({ children }) => (
-    <Typography component="li" sx={{ mb: 0.75 }} variant="body1">
+    <Typography
+      component="li"
+      sx={{
+        mb: 1,
+        pl: 0.5,
+        '&::marker': { color: 'secondary.main' },
+        '& > ul, & > ol': { mt: 1 },
+      }}
+      variant="body1"
+    >
       {children}
     </Typography>
   ),
-  hr: () => <Divider sx={{ my: 3 }} />,
+  strong: ({ children }) => (
+    <Box component="strong" sx={{ fontWeight: 700, color: 'text.primary' }}>
+      {children}
+    </Box>
+  ),
+  hr: () => <Divider sx={{ my: 2.5, borderColor: '#E9ECF1' }} />,
   a: ({ children, href }) => (
     <Link href={href} rel="noopener noreferrer" target="_blank">
       {children}
@@ -73,10 +89,7 @@ const ItineraryMarkdownComponent: FC<ItineraryMarkdownComponentProps> = ({
   markdown,
 }) => {
   return (
-    <Box
-      data-testid="ItineraryMarkdownComponent"
-      sx={{ '& > :first-of-type': { mt: 0 } }}
-    >
+    <Box data-testid="ItineraryMarkdownComponent" sx={{ maxWidth: '68ch' }}>
       <Markdown components={components}>{markdown}</Markdown>
     </Box>
   );

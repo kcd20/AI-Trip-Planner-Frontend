@@ -7,7 +7,9 @@ const TripDetailsField: FC = () => {
     <TextAreaBase
       data-testid="tripDetailsField"
       fieldName="tripDetails"
-      label="Trip Details"
+      helperText="Uses markdown: ### for headings, - for list items, **bold**."
+      label="Itinerary"
+      minRows={14}
     />
   );
 };

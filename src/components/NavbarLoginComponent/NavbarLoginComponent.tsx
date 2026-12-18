@@ -1,31 +1,14 @@
 import { UserButton } from '@clerk/clerk-react';
 import MenuIcon from '@mui/icons-material/Menu';
-import { IconButton, Menu, MenuItem } from '@mui/material';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Typography from '@mui/material/Typography';
-import { CSSProperties, FC } from 'react';
+import Divider from '@mui/material/Divider';
+import IconButton from '@mui/material/IconButton';
+import Menu from '@mui/material/Menu';
+import MenuItem from '@mui/material/MenuItem';
+import { FC } from 'react';
 
-import theme from '../../config/theme';
 import useNavbarLoginComponentLogic from '../../hooks/useNavbarLoginComponentLogic/useNavbarLoginComponentLogic';
-
-const classes = {
-  buttonText: { textTransform: 'none' } as CSSProperties,
-  menuText: { margin: 'auto' } as CSSProperties,
-  login: {
-    display: 'flex',
-    alignItems: 'center',
-    [theme.breakpoints.down('sm')]: {
-      display: 'none',
-    },
-  } as CSSProperties,
-  loginMobile: {
-    display: 'none',
-    [theme.breakpoints.down('sm')]: {
-      display: 'block',
-    },
-  } as CSSProperties,
-} as const;
 
 const NavbarLoginComponent: FC = () => {
   const {
@@ -42,76 +25,85 @@ const NavbarLoginComponent: FC = () => {
 
   return (
     <Box data-testid="NavbarLoginComponent">
-      <Box sx={classes.login}>
+      <Box sx={{ display: { xs: 'none', sm: 'flex' }, alignItems: 'center' }}>
         {isSignedIn ? (
           <UserButton />
         ) : (
           <Button
             color="inherit"
             disabled={disabled}
-            sx={classes.buttonText}
+            size="small"
+            sx={{
+              borderColor: '#FFFFFF',
+              backgroundColor: 'transparent',
+              '&:hover': {
+                borderColor: '#FFFFFF',
+                backgroundColor: 'rgba(255,255,255,.12)',
+              },
+            }}
+            variant="outlined"
             onClick={onClickLogin}
           >
-            <Typography component="div" variant="h6">
-              Login / Register
-            </Typography>
+            Log in / Register
           </Button>
         )}
       </Box>
-      <Box sx={classes.loginMobile}>
+      <Box sx={{ display: { xs: 'block', sm: 'none' } }}>
         <IconButton
-          aria-label="menu"
+          aria-controls={open ? 'navbar-menu' : undefined}
+          aria-expanded={open}
+          aria-haspopup="true"
+          aria-label="Open menu"
           color="inherit"
-          datatest-id="MenuButton"
-          edge="start"
-          size="large"
+          disabled={disabled}
           onClick={handleClick}
         >
           <MenuIcon />
         </IconButton>
         <Menu
           anchorEl={anchorEl}
-          id="basic-menu"
+          anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+          id="navbar-menu"
           open={open}
+          transformOrigin={{ vertical: 'top', horizontal: 'right' }}
           onClose={handleClose}
         >
-          {isSignedIn ? (
-            <>
-              <MenuItem
-                onClick={() => {
-                  onClickSavedTrips();
-                  handleClose();
-                }}
-              >
-                <Typography
-                  sx={classes.menuText}
-                  variant="h6"
-                  onClick={onClickSavedTrips}
+          {isSignedIn
+            ? [
+                <MenuItem
+                  key="saved"
+                  sx={{ minHeight: 48 }}
+                  onClick={() => {
+                    onClickSavedTrips();
+                    handleClose();
+                  }}
                 >
-                  Saved Trips
-                </Typography>
-              </MenuItem>
-              <hr />
-              <MenuItem onClick={() => signOut()}>
-                <Typography
-                  sx={classes.menuText}
-                  variant="h6"
-                  onClick={onClickSavedTrips}
+                  Saved trips
+                </MenuItem>,
+                <Divider key="divider" />,
+                <MenuItem
+                  key="signout"
+                  sx={{ minHeight: 48 }}
+                  onClick={() => {
+                    handleClose();
+                    signOut();
+                  }}
                 >
-                  Sign Out
-                </Typography>
-              </MenuItem>
-            </>
-          ) : (
-            <MenuItem
-              onClick={() => {
-                onClickLogin();
-                handleClose();
-              }}
-            >
-              Login / Register
-            </MenuItem>
-          )}
+                  Sign out
+                </MenuItem>,
+              ]
+            : [
+                <MenuItem
+                  key="login"
+                  sx={{ minHeight: 48 }}
+                  onClick={() => {
+                    onClickLogin();
+                    handleClose();
+                  }}
+                >
+                  Log in / Register
+                </MenuItem>,
+              ]}
         </Menu>
       </Box>
     </Box>

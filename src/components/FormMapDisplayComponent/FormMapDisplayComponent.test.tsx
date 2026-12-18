@@ -6,7 +6,7 @@ import { FormProvider, useForm } from 'react-hook-form';
 import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
 
-import { disableActionsAtom } from '../../store/atoms';
+import { disableActionsAtom, tripDetailsAtom } from '../../store/atoms';
 
 import FormMapDisplayComponent from './FormMapDisplayComponent';
 
@@ -46,8 +46,8 @@ vi.mock('../FormComponent/FormComponent', () => ({
   default: vi.fn(() => <div>FormComponent</div>),
 }));
 
-vi.mock('../JapanMapComponent/JapanMapComponent', () => ({
-  default: vi.fn(() => <div>JapanMapComponent</div>),
+vi.mock('../MapCardComponent/MapCardComponent', () => ({
+  default: vi.fn(() => <div>MapCardComponent</div>),
 }));
 
 describe('FormMapDisplayComponent', () => {
@@ -59,18 +59,31 @@ describe('FormMapDisplayComponent', () => {
     cleanup();
   });
 
-  it('it renders the form fields and japan map', () => {
+  it('renders the form and the map before a trip is generated', () => {
     renderComponent();
 
-    // Expect FormComponent to be rendered
-    expect(screen.getByText('FormComponent')).toBeInTheDocument();
-
-    // Expect Japan map to be rendered
-    expect(screen.getByText('JapanMapComponent')).toBeInTheDocument();
-
+    expect(screen.getByText('FormComponent')).toBeVisible();
+    expect(screen.getByText('MapCardComponent')).toBeVisible();
+    expect(
+      screen.getByRole('button', { name: 'Generate trip' })
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByTestId('TripSummaryComponent')
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByTestId('GeneratingTripComponent')
     ).not.toBeInTheDocument();
+  });
+
+  it('swaps the form for a summary once the trip is generated', () => {
+    const store = createStore();
+    store.set(tripDetailsAtom, '## Day 1');
+    renderComponent(store);
+
+    // still mounted, so the form keeps its values
+    expect(screen.getByText('FormComponent')).not.toBeVisible();
+    expect(screen.getByTestId('TripSummaryComponent')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Edit details' })).toBeEnabled();
   });
 
   it('shows the progress panel for the selected destinations while generating', () => {
@@ -79,6 +92,7 @@ describe('FormMapDisplayComponent', () => {
     renderComponent(store);
 
     expect(screen.getByTestId('GeneratingTripComponent')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Edit details' })).toBeDisabled();
     expect(screen.getByRole('status')).toHaveTextContent(
       'Planning your days in Tokyo…'
     );

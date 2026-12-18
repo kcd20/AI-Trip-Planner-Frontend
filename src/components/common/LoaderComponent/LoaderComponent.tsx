@@ -1,4 +1,4 @@
-import Box from '@mui/system/Box';
+import Box from '@mui/material/Box';
 import { CSSProperties, FC } from 'react';
 import { TailSpin, Watch } from 'react-loader-spinner';
 
@@ -26,7 +26,7 @@ const LoaderComponent: FC<LoaderComponentProps> = ({ openLoader, variant }) => {
         <Watch
           visible
           ariaLabel="watch-loading"
-          color="#1976d2"
+          color="#1A2B4C"
           height="80"
           radius="48"
           width="80"
@@ -36,7 +36,7 @@ const LoaderComponent: FC<LoaderComponentProps> = ({ openLoader, variant }) => {
         <TailSpin
           visible
           ariaLabel="tail-spin-loading"
-          color="#1976d2"
+          color="#1A2B4C"
           height="80"
           radius="1"
           width="80"

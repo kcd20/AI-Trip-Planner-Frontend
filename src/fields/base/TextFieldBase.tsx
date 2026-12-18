@@ -1,5 +1,6 @@
-import { TextField } from '@mui/material';
-import React from 'react';
+import InputAdornment from '@mui/material/InputAdornment';
+import TextField from '@mui/material/TextField';
+import React, { ReactNode } from 'react';
 import {
   Controller,
   FieldValues,
@@ -19,6 +20,10 @@ interface TextFieldProps {
       >
     | undefined;
   disabled?: boolean;
+  placeholder?: string;
+  endAdornment?: ReactNode;
+  inputMode?: 'text' | 'numeric';
+  error?: boolean;
 }
 
 const TextFieldBase = ({
@@ -28,6 +33,10 @@ const TextFieldBase = ({
   type = 'text',
   rules,
   disabled,
+  placeholder,
+  endAdornment,
+  inputMode,
+  error = false,
 }: TextFieldProps): React.ReactNode => {
   const { control } = useFormContext();
   return (
@@ -38,8 +47,22 @@ const TextFieldBase = ({
         <TextField
           {...field}
           disabled={disabled}
+          error={error}
           label={label}
+          placeholder={placeholder}
           required={required}
+          slotProps={{
+            input: endAdornment
+              ? {
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      {endAdornment}
+                    </InputAdornment>
+                  ),
+                }
+              : undefined,
+            htmlInput: inputMode ? { inputMode } : undefined,
+          }}
           sx={{
             width: '100%',
             '& input:-webkit-autofill': {

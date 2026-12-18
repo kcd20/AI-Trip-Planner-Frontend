@@ -1,4 +1,4 @@
-import { Box } from '@mui/material';
+import Box from '@mui/material/Box';
 import { useAtomValue } from 'jotai';
 import { FC } from 'react';
 
@@ -14,7 +14,7 @@ const TimeOfDepartureField: FC = () => {
         data-testid="timeOfDepartureField"
         disabled={disableForm || isActionOnGoing}
         fieldName="timeOfDeparture"
-        label="Time of Departure"
+        label="Departure time"
       />
     </Box>
   );

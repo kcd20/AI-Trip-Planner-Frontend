@@ -1,20 +1,12 @@
 import Box from '@mui/material/Box';
-import Typography from '@mui/material/Typography';
 import { useAtomValue } from 'jotai';
-import { CSSProperties, FC } from 'react';
+import { FC } from 'react';
 import { useFormContext } from 'react-hook-form';
 
 import { disableActionsAtom, disableFormAtom } from '../../store/atoms';
 import TravelFormInterface from '../../types/TravelFormInterface';
 import TextFieldBase from '../base/TextFieldBase';
-
-const classes = {
-  error: {
-    height: '1rem',
-    color: '#ff0000',
-    marginTop: '0.5rem',
-  } as CSSProperties,
-} as const;
+import FieldErrorText from '../FieldErrorText';
 
 const LengthOfTripField: FC = () => {
   const {
@@ -34,17 +26,19 @@ const LengthOfTripField: FC = () => {
   };
 
   return (
-    <Box data-testid="lengthOfTripField">
+    <Box data-testid="lengthOfTripField" sx={{ maxWidth: 200 }}>
       <TextFieldBase
         required
         disabled={disableForm || isActionOnGoing}
+        endAdornment="days"
+        error={!!errors?.lengthOfTrip}
         fieldName="lengthOfTrip"
-        label="Length of Trip (days)"
+        inputMode="numeric"
+        label="Trip length"
+        placeholder="e.g. 5"
         rules={{ validate: validateTripLength }}
       />
-      <Typography sx={classes.error}>
-        {errors?.lengthOfTrip?.message}
-      </Typography>
+      <FieldErrorText message={errors?.lengthOfTrip?.message} />
     </Box>
   );
 };

@@ -1,6 +1,9 @@
 import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Card from '@mui/material/Card';
+import { Dayjs } from 'dayjs';
 import { useAtomValue } from 'jotai';
-import { CSSProperties, FC } from 'react';
+import { FC } from 'react';
 import {
   UseFormGetValues,
   UseFormHandleSubmit,
@@ -8,33 +11,15 @@ import {
   useWatch,
 } from 'react-hook-form';
 
-import theme from '../../config/theme';
+import { CONTENT_MAX_WIDTH } from '../../config/theme';
 import useFormMapDisplayComponentLogic from '../../hooks/useFormMapDisplayComponentLogic/useFormMapDisplayComponentLogic';
 import { disableActionsAtom, tripDetailsAtom } from '../../store/atoms';
 import TravelFormInterface from '../../types/TravelFormInterface';
-import ButtonComponent from '../common/ButtonComponent/ButtonComponent';
+import { formatTripTime } from '../../utils/tripTime/tripTime';
 import FormComponent from '../FormComponent/FormComponent';
 import GeneratingTripComponent from '../GeneratingTripComponent/GeneratingTripComponent';
-import JapanMapComponent from '../JapanMapComponent/JapanMapComponent';
-
-const classes = {
-  root: {
-    display: 'flex',
-    width: '100%',
-  } as CSSProperties,
-  form: {
-    width: '35%',
-    padding: '2rem',
-    [theme.breakpoints.down('md')]: {
-      width: '100%',
-    },
-  } as CSSProperties,
-  buttonWrapper: {
-    marginTop: '3.5rem',
-    display: 'flex',
-    justifyContent: 'end',
-  } as CSSProperties,
-} as const;
+import MapCardComponent from '../MapCardComponent/MapCardComponent';
+import TripSummaryComponent from '../TripSummaryComponent/TripSummaryComponent';
 
 interface FormMapDisplayComponentProps {
   getMainFormValues: UseFormGetValues<TravelFormInterface>;
@@ -51,9 +36,32 @@ const FormMapDisplayComponent: FC<FormMapDisplayComponentProps> = ({
   resetMainForm,
   resetTripDetails,
 }) => {
-  const isActionDisabled = useAtomValue(disableActionsAtom);
+  const isGenerating = useAtomValue(disableActionsAtom);
   const tripDetails = useAtomValue(tripDetailsAtom);
-  const destinations: string[] = useWatch({ name: 'destinations' }) ?? [];
+  const [
+    destinations = [],
+    lengthOfTrip = '',
+    arrivalAirport,
+    departureAirport,
+    timeOfArrival,
+    timeOfDeparture,
+  ]: [
+    string[] | undefined,
+    string | undefined,
+    string | undefined,
+    string | undefined,
+    Dayjs | undefined,
+    Dayjs | undefined,
+  ] = useWatch({
+    name: [
+      'destinations',
+      'lengthOfTrip',
+      'arrivalAirport',
+      'departureAirport',
+      'timeOfArrival',
+      'timeOfDeparture',
+    ],
+  });
 
   const { onClickEdit, onClickGenerateTrip, onClickCancel } =
     useFormMapDisplayComponentLogic({
@@ -62,37 +70,79 @@ const FormMapDisplayComponent: FC<FormMapDisplayComponentProps> = ({
       resetTripDetails,
     });
 
-  return (
-    <>
-      <Box sx={classes.root}>
-        <Box sx={classes.form}>
-          <form
-            noValidate
-            onSubmit={handleSubmit(
-              tripDetails !== '' ? onClickEdit : onClickGenerateTrip
-            )}
-          >
-            <FormComponent />
+  // once submitted, the form is swapped for a summary; it stays mounted
+  // (hidden) because the form unregisters fields that unmount
+  const showForm = !isGenerating && tripDetails === '';
 
-            <Box sx={classes.buttonWrapper}>
-              <ButtonComponent
-                disabled={isActionDisabled}
-                text={tripDetails !== '' ? 'Edit Details' : 'Generate Trip'}
-                type="submit"
-                variant="contained"
-              />
-            </Box>
-          </form>
-        </Box>
-        <JapanMapComponent />
+  return (
+    <Box
+      sx={{
+        maxWidth: CONTENT_MAX_WIDTH,
+        mx: 'auto',
+        px: { xs: 2, md: 4 },
+        pt: showForm ? { xs: 2.5, md: 6 } : { xs: 2, md: 4 },
+        display: 'grid',
+        gridTemplateColumns: 'minmax(0, 1fr)',
+        gap: 3,
+      }}
+    >
+      <Box
+        sx={{
+          display: showForm ? 'flex' : 'none',
+          flexWrap: 'wrap',
+          alignItems: 'flex-start',
+          gap: 5,
+        }}
+      >
+        <Card
+          noValidate
+          aria-label="Trip details"
+          component="form"
+          sx={{
+            flex: '1 1 400px',
+            maxWidth: { md: 440 },
+            minWidth: 0,
+            p: { xs: '20px 16px', md: 3.5 },
+            display: 'grid',
+            gap: 3,
+          }}
+          onSubmit={handleSubmit(onClickGenerateTrip)}
+        >
+          <FormComponent />
+          <Button
+            fullWidth
+            color="secondary"
+            disabled={isGenerating}
+            size="large"
+            type="submit"
+            variant="contained"
+          >
+            Generate trip
+          </Button>
+        </Card>
+        <MapCardComponent />
       </Box>
-      {isActionDisabled && (
+
+      {!showForm && (
+        <TripSummaryComponent
+          arrivalAirport={arrivalAirport}
+          departureAirport={departureAirport}
+          destinations={destinations}
+          editDisabled={isGenerating}
+          lengthOfTrip={lengthOfTrip}
+          timeOfArrival={formatTripTime(timeOfArrival)}
+          timeOfDeparture={formatTripTime(timeOfDeparture)}
+          onEdit={onClickEdit}
+        />
+      )}
+
+      {isGenerating && (
         <GeneratingTripComponent
           destinations={destinations}
           onCancel={onClickCancel}
         />
       )}
-    </>
+    </Box>
   );
 };
 

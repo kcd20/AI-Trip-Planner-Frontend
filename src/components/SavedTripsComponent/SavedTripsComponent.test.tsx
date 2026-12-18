@@ -1,29 +1,62 @@
 import '@testing-library/jest-dom';
-import { render, screen, fireEvent } from '@testing-library/react';
+import useMediaQuery from '@mui/material/useMediaQuery';
+import { render, screen, fireEvent, within } from '@testing-library/react';
 import { BrowserRouter } from 'react-router-dom';
-import { vi } from 'vitest';
+import { Mock, vi } from 'vitest';
 
 import SavedTripsComponent from './SavedTripsComponent';
 
+vi.mock('@mui/material/useMediaQuery', () => ({ default: vi.fn() }));
+
+const mockDownloadTripPdf = vi.fn();
+vi.mock(
+  '../../hooks/useDownloadTripPdf/useDownloadTripPdf',
+  async (importOriginal) => {
+    const actual =
+      await importOriginal<
+        typeof import('../../hooks/useDownloadTripPdf/useDownloadTripPdf')
+      >();
+    return {
+      ...actual,
+      default: () => ({
+        downloadTripPdf: mockDownloadTripPdf,
+        isDownloading: false,
+      }),
+    };
+  }
+);
+
+const mockSavedTrips = vi.fn();
 vi.mock('../../hooks/useSavedTripsQuery/useSavedTripsQuery', () => ({
-  default: () => ({
-    data: [
-      {
-        _id: '123',
-        user: 'mockUser',
-        id: 'mockId',
-        createdOn: '1747500409036',
-        destinations: ['Tokyo', 'Osaka'],
-        lengthOfTrip: '7',
-        arrivalAirport: 'Kansai International Airport (KIX)',
-        departureAirport: 'Narita International Airport (NRT)',
-        timeOfArrival: '10:00 AM',
-        timeOfDeparture: '03:00 PM',
-        tripDetails: 'Some details',
-      },
-    ],
-  }),
+  default: () => mockSavedTrips(),
 }));
+
+const SAVED_TRIPS = {
+  data: [
+    {
+      _id: '123',
+      user: 'mockUser',
+      id: 'mockId',
+      createdOn: '1747500409036',
+      destinations: ['Tokyo', 'Osaka'],
+      lengthOfTrip: '7',
+      arrivalAirport: 'Kansai International Airport (KIX)',
+      departureAirport: 'Narita International Airport (NRT)',
+      timeOfArrival: '10:00 AM',
+      timeOfDeparture: '03:00 PM',
+      tripDetails: 'Some details',
+    },
+    {
+      _id: '456',
+      user: 'mockUser',
+      id: 'olderId',
+      createdOn: '1700000000000',
+      destinations: ['Hokkaido'],
+      lengthOfTrip: '1',
+      tripDetails: 'Older trip',
+    },
+  ],
+};
 
 vi.mock('../../hooks/useSavePendingTrip/useSavePendingTrip', () => ({
   default: () => ({ isSavingPendingTrip: false }),
@@ -49,74 +82,109 @@ vi.mock(
   })
 );
 
-vi.mock('@react-pdf/renderer', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@react-pdf/renderer')>();
-  return {
-    ...actual,
-    PDFDownloadLink: vi.fn(({ fileName, children }) => (
-      <div data-filename={fileName} data-testid="PDFDownloadLink">
-        {children}
-      </div>
-    )),
-  };
-});
+const renderComponent = (isDesktop: boolean) => {
+  (useMediaQuery as Mock).mockReturnValue(isDesktop);
+  return render(<SavedTripsComponent />, { wrapper: BrowserRouter });
+};
 
 describe('SavedTripsComponent', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockSavedTrips.mockReturnValue(SAVED_TRIPS);
   });
 
-  test('renders correctly with saved trips data', () => {
-    render(<SavedTripsComponent />, { wrapper: BrowserRouter });
+  test('shows the trips in a table on desktop, newest first', () => {
+    renderComponent(true);
 
-    // Check if table headers are rendered
-    expect(screen.getByText('Trip')).toBeInTheDocument();
-    expect(screen.getByText('Created On')).toBeInTheDocument();
-    expect(screen.getByText('Prefectures')).toBeInTheDocument();
-    expect(screen.getByText('Length of Trip (Days)')).toBeInTheDocument();
-    expect(screen.getByText('Arrival Airport')).toBeInTheDocument();
-    expect(screen.getByText('Departure Airport')).toBeInTheDocument();
-    expect(screen.getByText('Time of Arrival')).toBeInTheDocument();
-    expect(screen.getByText('Time of Departure')).toBeInTheDocument();
-    expect(screen.getByText('Export PDF')).toBeInTheDocument();
-    expect(screen.getByText('Delete')).toBeInTheDocument();
-
-    // Check if trip data is rendered
-    expect(screen.getByText('View Trip Details')).toBeInTheDocument(); // For the link
-    expect(screen.getByText('Tokyo, Osaka')).toBeInTheDocument();
-    expect(screen.getByText('7')).toBeInTheDocument();
     expect(
-      screen.getByText('Kansai International Airport (KIX)')
+      screen.getByRole('heading', { name: 'Saved trips' })
     ).toBeInTheDocument();
+    expect(screen.getByText('2 trips, newest first')).toBeInTheDocument();
+    ['Trip', 'Length', 'Flights', 'Created', 'Actions'].forEach((header) =>
+      expect(
+        screen.getByRole('columnheader', { name: header })
+      ).toBeInTheDocument()
+    );
+
+    const rows = screen.getAllByRole('row').slice(1);
+    expect(rows).toHaveLength(2);
+    const newest = within(rows[0]);
+    expect(newest.getByText('Tokyo')).toBeInTheDocument();
+    expect(newest.getByText('Osaka')).toBeInTheDocument();
+    expect(newest.getByText('7 days')).toBeInTheDocument();
+    expect(newest.getByText('Arrive KIX · 10:00 AM')).toBeInTheDocument();
+    expect(newest.getByText('Depart NRT · 03:00 PM')).toBeInTheDocument();
+    expect(within(rows[1]).getByText('1 day')).toBeInTheDocument();
+    expect(within(rows[1]).getByText('No flights added')).toBeInTheDocument();
+  });
+
+  test('shows the trips as cards on mobile', () => {
+    renderComponent(false);
+
+    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+    const cards = screen.getAllByRole('article');
+    expect(cards).toHaveLength(2);
+    expect(cards[0]).toHaveTextContent('7 days');
+    expect(cards[0]).toHaveTextContent(
+      'Arrive KIX · 10:00 AM · Depart NRT · 03:00 PM'
+    );
+  });
+
+  test('links View to the trip on the planner page', () => {
+    renderComponent(true);
+
     expect(
-      screen.getByText('Narita International Airport (NRT)')
-    ).toBeInTheDocument();
-    expect(screen.getByText('10:00 AM')).toBeInTheDocument();
-    expect(screen.getByText('03:00 PM')).toBeInTheDocument();
+      screen.getByRole('link', { name: 'View trip Tokyo, Osaka' })
+    ).toHaveAttribute('href', '/');
   });
 
-  test('renders "View Trip Details" link', () => {
-    render(<SavedTripsComponent />, { wrapper: BrowserRouter });
+  test('downloads a PDF of the trip', () => {
+    renderComponent(true);
 
-    const linkElement = screen.getByText('View Trip Details');
-    expect(linkElement).toHaveAttribute('href', '/');
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Download PDF of trip Tokyo, Osaka' })
+    );
+
+    expect(mockDownloadTripPdf).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 'mockId',
+        destinations: ['Tokyo', 'Osaka'],
+        tripDetails: 'Some details',
+      }),
+      expect.stringMatching(/_Tokyo_Osaka_itinerary\.pdf$/)
+    );
   });
 
-  test('renders PDFDownloadLink', () => {
-    render(<SavedTripsComponent />, { wrapper: BrowserRouter });
+  test('calls onClickDelete with the trip id', () => {
+    renderComponent(true);
 
-    const pdfLinkElement = screen.getByTestId('PDFDownloadLink');
-
-    expect(pdfLinkElement).toBeInTheDocument();
-  });
-
-  test('calls onClickDelete with correct id when delete icon is clicked', () => {
-    render(<SavedTripsComponent />, { wrapper: BrowserRouter });
-
-    const deleteIcons = screen.getAllByTestId('DeleteIcon');
-    fireEvent.click(deleteIcons[0]);
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Delete trip Tokyo, Osaka' })
+    );
 
     expect(mockOnClickDelete).toHaveBeenCalledTimes(1);
     expect(mockOnClickDelete).toHaveBeenCalledWith('mockId');
+  });
+
+  test('shows an empty state when there are no trips', () => {
+    mockSavedTrips.mockReturnValue({ data: [] });
+    renderComponent(true);
+
+    expect(
+      screen.getByRole('heading', { name: 'No saved trips yet' })
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Plan a trip' })).toHaveAttribute(
+      'href',
+      '/'
+    );
+  });
+
+  test('shows an error when the trips fail to load', () => {
+    mockSavedTrips.mockReturnValue({ error: new Error('Network Error') });
+    renderComponent(true);
+
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'We couldn’t load your saved trips. Network Error'
+    );
   });
 });

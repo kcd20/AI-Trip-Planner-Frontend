@@ -1,33 +1,44 @@
 import AppBar from '@mui/material/AppBar';
 import Box from '@mui/material/Box';
 import Toolbar from '@mui/material/Toolbar';
-import { CSSProperties, FC } from 'react';
+import { FC } from 'react';
 
+import {
+  CONTENT_MAX_WIDTH,
+  NAVBAR_HEIGHT,
+  SEIGAIHA_BACKGROUND,
+} from '../../config/theme';
 import useNavbarComponentLogic from '../../hooks/useNavbarComponentLogic/useNavbarComponentLogic';
 import NavbarLoginComponent from '../NavbarLoginComponent/NavbarLoginComponent';
 import NavbarSavedTripsComponent from '../NavbarSavedTripsComponent/NavbarSavedTripsComponent';
 import NavbarTitleComponent from '../NavbarTitleComponent/NavbarTitleComponent';
 
-const classes = {
-  toolbar: {
-    display: 'flex',
-    justifyContent: 'space-between',
-  } as CSSProperties,
-  rightContent: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '2rem',
-  } as CSSProperties,
-} as const;
-
 const NavbarComponent: FC = () => {
   const { isSignedIn, isOnLoginOrRegisterPage } = useNavbarComponentLogic();
   return (
-    <AppBar position="static">
-      <Toolbar sx={classes.toolbar}>
+    <AppBar
+      elevation={0}
+      position="static"
+      sx={{ ...SEIGAIHA_BACKGROUND, color: '#FFFFFF' }}
+    >
+      <Toolbar
+        disableGutters
+        sx={{
+          width: '100%',
+          maxWidth: CONTENT_MAX_WIDTH,
+          mx: 'auto',
+          height: NAVBAR_HEIGHT,
+          minHeight: NAVBAR_HEIGHT,
+          pl: { xs: 2, md: 4 },
+          pr: { xs: 0.75, md: 4 },
+          display: 'flex',
+          justifyContent: 'space-between',
+          gap: 2,
+        }}
+      >
         <NavbarTitleComponent />
 
-        <Box sx={classes.rightContent}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
           {isSignedIn && <NavbarSavedTripsComponent />}
           {!isOnLoginOrRegisterPage && <NavbarLoginComponent />}
         </Box>

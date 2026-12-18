@@ -1,9 +1,10 @@
-import { Box } from '@mui/system';
+import Box from '@mui/material/Box';
 import { useAtomValue } from 'jotai';
 import { FC } from 'react';
 
 import { AIRPORTS } from '../../constants';
 import { disableActionsAtom, disableFormAtom } from '../../store/atoms';
+import getAirportShortName from '../../utils/getAirportCode/getAirportShortName';
 import GroupSelectBase from '../base/GroupSelectBase';
 
 const DepartureAirportField: FC = () => {
@@ -14,7 +15,8 @@ const DepartureAirportField: FC = () => {
       <GroupSelectBase
         disabled={disableForm || isActionOnGoing}
         fieldName="departureAirport"
-        label="Departure Airport"
+        getOptionLabel={getAirportShortName}
+        label="Departure airport"
         options={AIRPORTS}
       />
     </Box>

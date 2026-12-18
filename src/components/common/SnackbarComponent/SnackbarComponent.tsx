@@ -1,8 +1,8 @@
 import Alert, { AlertColor } from '@mui/material/Alert';
+import Box from '@mui/material/Box';
 import Grow, { GrowProps } from '@mui/material/Grow';
 import Snackbar from '@mui/material/Snackbar';
 import Typography from '@mui/material/Typography';
-import Box from '@mui/system/Box';
 import { FC } from 'react';
 
 const GrowTransition = (props: GrowProps) => {

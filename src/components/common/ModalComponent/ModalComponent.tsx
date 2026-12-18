@@ -1,40 +1,11 @@
-import ErrorIcon from '@mui/icons-material/Error';
-import Modal from '@mui/material/Modal';
+import Dialog from '@mui/material/Dialog';
+import DialogActions from '@mui/material/DialogActions';
+import DialogContent from '@mui/material/DialogContent';
+import DialogTitle from '@mui/material/DialogTitle';
 import Typography from '@mui/material/Typography';
-import Box from '@mui/system/Box';
-import { CSSProperties, FC } from 'react';
+import { FC } from 'react';
 
-import theme from '../../../config/theme';
 import ButtonComponent from '../ButtonComponent/ButtonComponent';
-
-const classes = {
-  modal: {
-    position: 'absolute',
-    top: '50%',
-    left: '50%',
-    transform: 'translate(-50%, -50%)',
-    width: '40vw',
-    bgcolor: 'white',
-    borderRadius: '1rem',
-    padding: '2rem',
-    [theme.breakpoints.down('md')]: {
-      width: '70vw',
-    },
-  } as CSSProperties,
-  buttons: {
-    display: 'flex',
-    justifyContent: 'center',
-    gap: '3rem',
-    marginTop: '2rem',
-    [theme.breakpoints.down('sm')]: {
-      flexDirection: 'column-reverse',
-      gap: '1rem',
-    },
-  } as CSSProperties,
-  error: { width: '3rem', height: '3rem' } as CSSProperties,
-  description: { color: 'black', textAlign: 'center' } as CSSProperties,
-  actionText: { color: 'black', textAlign: 'center' } as CSSProperties,
-} as const;
 
 interface ModalComponentProps {
   openModal: boolean;
@@ -52,40 +23,57 @@ const ModalComponent: FC<ModalComponentProps> = ({
   closeModal,
 }) => {
   return (
-    <Modal open={openModal}>
-      <Box sx={classes.modal}>
-        <Box
-          sx={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: '1rem',
-          }}
-        >
-          <ErrorIcon color="warning" sx={classes.error} />
-          <Typography sx={classes.description} variant="h6">
-            {description}
+    <Dialog
+      fullWidth
+      aria-describedby={actionText ? 'confirm-dialog-action' : undefined}
+      aria-labelledby="confirm-dialog-title"
+      maxWidth="xs"
+      open={openModal}
+      onClose={closeModal}
+    >
+      <DialogTitle
+        component="h2"
+        id="confirm-dialog-title"
+        sx={{
+          fontFamily: (theme) => theme.typography.h3.fontFamily,
+          fontWeight: 700,
+          fontSize: 20,
+          lineHeight: 1.4,
+          pt: 3,
+          px: 3,
+        }}
+      >
+        {description}
+      </DialogTitle>
+      {actionText && (
+        <DialogContent sx={{ px: 3 }}>
+          <Typography color="text.secondary" id="confirm-dialog-action">
+            {actionText}
           </Typography>
-          {actionText && (
-            <Typography sx={classes.actionText} variant="h6">
-              {actionText}
-            </Typography>
-          )}
-        </Box>
-        <Box sx={classes.buttons}>
-          <ButtonComponent
-            text="Cancel"
-            variant="outlined"
-            onClick={closeModal}
-          />
-          <ButtonComponent
-            text="Proceed"
-            variant="contained"
-            onClick={proceedAction}
-          />
-        </Box>
-      </Box>
-    </Modal>
+        </DialogContent>
+      )}
+      <DialogActions
+        sx={{
+          px: 3,
+          pb: 3,
+          pt: actionText ? 0 : 1,
+          gap: 1,
+          flexWrap: 'wrap-reverse',
+          '& > :not(style) ~ :not(style)': { ml: 0 },
+        }}
+      >
+        <ButtonComponent
+          text="Cancel"
+          variant="outlined"
+          onClick={closeModal}
+        />
+        <ButtonComponent
+          text="Proceed"
+          variant="contained"
+          onClick={proceedAction}
+        />
+      </DialogActions>
+    </Dialog>
   );
 };
 

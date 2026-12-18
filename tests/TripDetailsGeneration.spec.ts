@@ -9,11 +9,11 @@ test('Trip details are generated with the form details provided', async ({
   await page.getByRole('option', { name: 'Tokyo' }).click();
   await page.getByRole('combobox', { name: 'Prefectures' }).click();
   await page.getByRole('option', { name: 'Osaka' }).click();
-  await page.getByRole('textbox', { name: 'Length of Trip (days)' }).click();
-  await page.getByRole('textbox', { name: 'Length of Trip (days)' }).fill('4');
-  await page.getByLabel('Arrival Airport').selectOption('Haneda Airport (HND)');
+  await page.getByRole('textbox', { name: 'Trip length' }).click();
+  await page.getByRole('textbox', { name: 'Trip length' }).fill('4');
+  await page.getByLabel('Arrival airport').selectOption('Haneda Airport (HND)');
   await page
-    .getByLabel('Departure Airport')
+    .getByLabel('Departure airport')
     .selectOption('Narita International Airport (NRT)');
 
   // For Time of Arrival
@@ -36,14 +36,14 @@ test('Trip details are generated with the form details provided', async ({
   await page.getByRole('option', { name: 'PM' }).click();
   await page.getByRole('button', { name: 'OK', exact: true }).click();
 
-  await page.getByRole('button', { name: 'Generate Trip' }).click();
+  await page.getByRole('button', { name: 'Generate trip' }).click();
   await page.waitForResponse(
     'https://ai-trip-planner-backend-z72w.onrender.com/generate'
   );
-  await expect(page.getByTestId('ItineraryMarkdownComponent')).toContainText(
+  await expect(page.getByTestId('TripDetailsComponent')).toContainText(
     /Tokyo|Osaka/
   );
-  await expect(
-    page.getByTestId('ItineraryMarkdownComponent')
-  ).not.toContainText('**');
+  await expect(page.getByTestId('TripDetailsComponent')).not.toContainText(
+    '**'
+  );
 });
