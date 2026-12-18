@@ -28,6 +28,7 @@ import useSavedTripsQuery from '../../hooks/useSavedTripsQuery/useSavedTripsQuer
 import useSavePendingTrip from '../../hooks/useSavePendingTrip/useSavePendingTrip';
 import SavedTripsInterface from '../../types/SavedTripsInterface';
 import getAirportCode from '../../utils/getAirportCode/getAirportCode';
+import itineraryToMarkdown from '../../utils/itineraryToMarkdown/itineraryToMarkdown';
 
 const formatCreated = (createdOn: string) =>
   dayjs(Number(createdOn)).format('D MMM YYYY');
@@ -136,9 +137,19 @@ const SavedTripsComponent: FC = () => {
   const isDesktop = useMediaQuery(theme.breakpoints.up('md'));
 
   const onDownload = (trip: SavedTripsInterface) => {
-    const { createdOn, ...pdfData } = trip;
+    const { createdOn, itinerary, tripDetails } = trip;
     downloadTripPdf(
-      pdfData,
+      {
+        destinations: trip.destinations,
+        lengthOfTrip: trip.lengthOfTrip,
+        arrivalAirport: trip.arrivalAirport,
+        departureAirport: trip.departureAirport,
+        timeOfArrival: trip.timeOfArrival,
+        timeOfDeparture: trip.timeOfDeparture,
+        tripDetails: itinerary
+          ? itineraryToMarkdown(itinerary)
+          : (tripDetails ?? ''),
+      },
       getTripPdfFileName(
         trip.destinations,
         dayjs(Number(createdOn)).format(DATE_DISPLAY_FORMAT)

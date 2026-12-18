@@ -14,6 +14,7 @@ import {
   disableFormAtom,
   modalPropsAtom,
   openModalAtom,
+  itineraryAtom,
   tripDetailsAtom,
 } from '../../store/atoms';
 import { GENERATE_TRIP_ERROR_MESSAGES } from '../../utils/getGenerateTripErrorMessage/getGenerateTripErrorMessage';
@@ -55,6 +56,21 @@ const mockSetDisableForm = vi.fn();
 const mockSetOpenModal = vi.fn();
 const mockSetModalProps = vi.fn();
 const mockSetTripDetails = vi.fn();
+const mockSetItinerary = vi.fn();
+
+const MOCK_ITINERARY = {
+  overview: 'A quick trip.',
+  days: [
+    {
+      id: 'd1',
+      dayNumber: 1,
+      prefecture: 'Osaka',
+      title: 'Food and castles',
+      slots: [],
+    },
+  ],
+  tips: [],
+};
 
 vi.mock('jotai', async (importOriginal) => {
   const actual = await importOriginal<typeof import('jotai')>();
@@ -75,6 +91,9 @@ vi.mock('jotai', async (importOriginal) => {
       }
       if (atom === tripDetailsAtom) {
         return mockSetTripDetails;
+      }
+      if (atom === itineraryAtom) {
+        return mockSetItinerary;
       }
       return vi.fn(); // Fallback for any unhandled atom
     }),
@@ -108,10 +127,8 @@ describe('useFormMapDisplayComponentLogic', () => {
         timeOfArrival: dayjs('2025-07-01T10:00:00'),
         timeOfDeparture: dayjs('2025-07-06T15:00:00'),
       };
-      const mockTripDetailsResponse = 'Generated trip itinerary';
-
       mockGetMainFormValues.mockReturnValue(mockFormData);
-      (postGenerateTrip as Mock).mockResolvedValue(mockTripDetailsResponse);
+      (postGenerateTrip as Mock).mockResolvedValue(MOCK_ITINERARY);
 
       const { result } = renderHook(() =>
         useFormMapDisplayComponentLogic({
@@ -141,7 +158,8 @@ describe('useFormMapDisplayComponentLogic', () => {
         expect.any(AbortSignal)
       );
 
-      expect(mockSetTripDetails).toHaveBeenCalledWith(mockTripDetailsResponse);
+      expect(mockSetItinerary).toHaveBeenCalledWith(MOCK_ITINERARY);
+      expect(mockSetTripDetails).toHaveBeenCalledWith('');
       expect(mockSetDisableForm).toHaveBeenCalledWith(true);
 
       expect(mockSetDisableActions).toHaveBeenCalledWith(false);
@@ -177,6 +195,7 @@ describe('useFormMapDisplayComponentLogic', () => {
           'There was an error generating your trip. Please try again.',
       });
       expect(mockSetTripDetails).not.toHaveBeenCalled();
+      expect(mockSetItinerary).not.toHaveBeenCalled();
       expect(mockSetDisableForm).not.toHaveBeenCalledWith(true);
 
       expect(mockSetDisableActions).toHaveBeenCalledWith(false);
@@ -305,6 +324,7 @@ describe('useFormMapDisplayComponentLogic', () => {
       modalProps.proceedAction();
 
       expect(mockSetTripDetails).toHaveBeenCalledWith('');
+      expect(mockSetItinerary).toHaveBeenCalledWith(null);
       expect(mockSetDisableForm).toHaveBeenCalledWith(false);
       expect(scrollToSpy).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
       expect(mockSetOpenModal).toHaveBeenCalledWith(false);
@@ -353,6 +373,8 @@ describe('useFormMapDisplayComponentLogic', () => {
       });
 
       expect(mockSetDisableForm).toHaveBeenCalledWith(true);
+      // an older trip: markdown, no structured itinerary
+      expect(mockSetItinerary).toHaveBeenCalledWith(null);
       expect(mockSetTripDetails).toHaveBeenCalledWith(mockTripData.tripDetails);
 
       expect(mockResetMainForm).toHaveBeenCalledTimes(1);
@@ -382,6 +404,32 @@ describe('useFormMapDisplayComponentLogic', () => {
 
       expect(mockResetTripDetails).toHaveBeenCalledWith({
         tripDetails: mockTripData.tripDetails,
+      });
+    });
+
+    it('should load a structured saved trip into the itinerary', async () => {
+      (useLocation as Mock).mockReturnValue({ state: 'trip-456' });
+      (getTrip as Mock).mockResolvedValue({
+        destinations: ['Osaka'],
+        lengthOfTrip: '1',
+        profile: { destinations: ['Osaka'], lengthOfTrip: 1 },
+        itinerary: MOCK_ITINERARY,
+      });
+
+      renderHook(() =>
+        useFormMapDisplayComponentLogic({
+          getMainFormValues: mockGetMainFormValues,
+          resetMainForm: mockResetMainForm,
+          resetTripDetails: mockResetTripDetails,
+        })
+      );
+
+      await waitFor(() => {
+        expect(mockSetItinerary).toHaveBeenCalledWith(MOCK_ITINERARY);
+      });
+      expect(mockSetTripDetails).toHaveBeenCalledWith('');
+      expect(mockResetTripDetails).toHaveBeenCalledWith({
+        tripDetails: undefined,
       });
     });
 

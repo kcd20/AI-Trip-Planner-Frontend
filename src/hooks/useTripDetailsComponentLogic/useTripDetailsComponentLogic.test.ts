@@ -106,6 +106,39 @@ describe('useTripDetailsComponentLogic', () => {
       expect(mockNavigate).toHaveBeenCalledWith('/trips');
     });
 
+    it('should save a structured trip as its profile and itinerary', async () => {
+      const itinerary = { overview: 'A trip.', days: [], tips: [] };
+      // every atom read returns the itinerary; only the itinerary atom matters here
+      (useAtomValue as any).mockReturnValue(itinerary);
+      // no markdown to check for structured trips
+      mockGetTripDetailsValues.mockReturnValue({ tripDetails: undefined });
+
+      const { result } = renderHook(() =>
+        useTripDetailsComponentLogic({
+          getMainFormValues: mockGetMainFormValues,
+        })
+      );
+
+      await result.current.saveTrip();
+
+      expect(mockPostSaveTrip).toHaveBeenCalledWith(
+        {
+          profile: {
+            destinations: ['Tokyo'],
+            lengthOfTrip: 5,
+            arrivalAirport: 'Narita International Airport (NRT)',
+            departureAirport: 'Narita International Airport (NRT)',
+            timeOfArrival: '10:00 am',
+            timeOfDeparture: '03:30 pm',
+          },
+          itinerary,
+        },
+        'mockToken'
+      );
+      expect(mockOpenSnackbar).not.toHaveBeenCalled();
+      expect(mockNavigate).toHaveBeenCalledWith('/trips');
+    });
+
     it('should call openSnackbar with error details if postSaveTrip fails', async () => {
       mockPostSaveTrip.mockRejectedValue(new Error('API error'));
 

@@ -18,17 +18,162 @@ import useDownloadTripPdf, {
   getTripPdfFileName,
 } from '../../hooks/useDownloadTripPdf/useDownloadTripPdf';
 import useTripDetailsComponentLogic from '../../hooks/useTripDetailsComponentLogic/useTripDetailsComponentLogic';
-import { tripDetailsAtom } from '../../store/atoms';
+import { itineraryAtom, tripDetailsAtom } from '../../store/atoms';
 import TravelFormInterface from '../../types/TravelFormInterface';
-import splitItinerary from '../../utils/splitItinerary/splitItinerary';
+import { TripItinerary } from '../../types/TripItinerary';
+import itineraryToMarkdown from '../../utils/itineraryToMarkdown/itineraryToMarkdown';
+import splitItinerary, {
+  SplitItinerary,
+} from '../../utils/splitItinerary/splitItinerary';
 import { formatTripTime } from '../../utils/tripTime/tripTime';
 import DayCardComponent, {
   SECTION_SCROLL_MARGIN,
 } from '../DayCardComponent/DayCardComponent';
+import DaySlotsComponent from '../DaySlotsComponent/DaySlotsComponent';
 import ItineraryMarkdownComponent from '../ItineraryMarkdownComponent/ItineraryMarkdownComponent';
 import ItineraryNavComponent, {
   ItineraryNavItem,
 } from '../ItineraryNavComponent/ItineraryNavComponent';
+
+const OVERVIEW_NAV_ITEM: ItineraryNavItem = {
+  id: 'overview',
+  label: 'Overview',
+  shortLabel: 'Overview',
+};
+
+const listSx = {
+  m: 0,
+  pl: 2.75,
+  display: 'grid',
+  gap: 1,
+  maxWidth: '68ch',
+};
+
+const listItemSx = { pl: 0.5, '&::marker': { color: 'secondary.main' } };
+
+/** the day's place, unless several days share it; then its title */
+const getDayLabel = (
+  place: string | undefined,
+  title: string,
+  places: (string | undefined)[]
+): string =>
+  place && places.filter((other) => other === place).length === 1
+    ? place
+    : title;
+
+const getStructuredNavItems = ({
+  overview,
+  days,
+  tips,
+}: TripItinerary): ItineraryNavItem[] => {
+  const places = days.map(({ prefecture }) => prefecture);
+  return [
+    ...(overview ? [OVERVIEW_NAV_ITEM] : []),
+    ...days.map(({ id, dayNumber, prefecture, title }) => ({
+      id,
+      dayNumber,
+      label: getDayLabel(prefecture, title, places),
+      shortLabel: `Day ${dayNumber} · ${prefecture}`,
+    })),
+    ...(tips.length
+      ? [{ id: 'tips', label: 'Travel tips', shortLabel: 'Tips' }]
+      : []),
+  ];
+};
+
+const getMarkdownNavItems = ({
+  overview,
+  days,
+  extras,
+}: SplitItinerary): ItineraryNavItem[] => {
+  const places = days.map(({ place }) => place);
+  return [
+    ...(overview ? [OVERVIEW_NAV_ITEM] : []),
+    ...days.map(({ id, dayNumber, place, title }) => ({
+      id,
+      dayNumber,
+      label: getDayLabel(place, title, places),
+      shortLabel: place ? `Day ${dayNumber} · ${place}` : `Day ${dayNumber}`,
+    })),
+    ...extras.map(({ id, title }) => ({
+      id,
+      label: title,
+      shortLabel: /tip/i.test(title) ? 'Tips' : title,
+    })),
+  ];
+};
+
+const StructuredItinerary: FC<{ itinerary: TripItinerary }> = ({
+  itinerary: { overview, days, tips },
+}) => (
+  <>
+    {overview && (
+      <Typography
+        id="overview"
+        sx={{
+          scrollMarginTop: SECTION_SCROLL_MARGIN,
+          px: 0.5,
+          maxWidth: '68ch',
+          fontSize: { md: 17 },
+          lineHeight: { md: 1.75 },
+        }}
+      >
+        {overview}
+      </Typography>
+    )}
+    {days.map(({ id, dayNumber, prefecture, title, slots }) => (
+      <DayCardComponent
+        key={id}
+        dayNumber={dayNumber}
+        id={id}
+        place={prefecture}
+        title={title}
+      >
+        <DaySlotsComponent slots={slots} />
+      </DayCardComponent>
+    ))}
+    {tips.length > 0 && (
+      <DayCardComponent id="tips" title="Travel tips">
+        <Box component="ul" sx={listSx}>
+          {tips.map(({ title, text }) => (
+            <Typography key={title} component="li" sx={listItemSx}>
+              <Box component="strong" sx={{ fontWeight: 700 }}>
+                {title}:
+              </Box>{' '}
+              {text}
+            </Typography>
+          ))}
+        </Box>
+      </DayCardComponent>
+    )}
+  </>
+);
+
+/** older saved trips, split from markdown into day cards */
+const MarkdownItinerary: FC<{ sections: SplitItinerary }> = ({
+  sections: { overview, days, extras },
+}) => (
+  <>
+    {overview && (
+      <Box
+        id="overview"
+        sx={{
+          scrollMarginTop: SECTION_SCROLL_MARGIN,
+          px: 0.5,
+          '& p': { fontSize: { md: 17 }, lineHeight: { md: 1.75 } },
+        }}
+      >
+        <ItineraryMarkdownComponent markdown={overview} />
+      </Box>
+    )}
+    {days.map((day) => (
+      <DayCardComponent key={day.id} {...day} />
+    ))}
+    {extras.map((section) => (
+      <DayCardComponent key={section.id} {...section} />
+    ))}
+  </>
+);
 
 interface TripDetailsComponentProps {
   getMainFormValues: UseFormGetValues<TravelFormInterface>;
@@ -45,45 +190,37 @@ const TripDetailsComponent: FC<TripDetailsComponentProps> = ({
   const [isEditing, setIsEditing] = useState(false);
   const isDesktop = useMediaQuery(theme.breakpoints.up('md'));
 
-  const generatedTripDetails = useAtomValue(tripDetailsAtom);
-  // the form value holds any edits; fall back to the generated text until the form is populated
+  const itinerary = useAtomValue(itineraryAtom);
+  const loadedMarkdown = useAtomValue(tripDetailsAtom);
+  // older trips are markdown: the form value holds any edits; fall back to
+  // the loaded text until the form is populated
   const tripDetailsFormValue: string | undefined = useWatch({
     name: 'tripDetails',
   });
-  const itinerary = tripDetailsFormValue ?? generatedTripDetails;
+  const markdown = tripDetailsFormValue ?? loadedMarkdown;
 
   const { destinations = [], lengthOfTrip } = getMainFormValues();
-  const { overview, days, extras } = useMemo(
-    () => splitItinerary(itinerary, destinations),
+  const markdownSections = useMemo(
+    () => (itinerary ? null : splitItinerary(markdown, destinations)),
     // destinations is a new array on each render but doesn't change here
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [itinerary, destinations.join(',')]
+    [itinerary, markdown, destinations.join(',')]
   );
-  const hasSections = days.length > 0 && !isEditing;
 
-  const navItems: ItineraryNavItem[] = [
-    ...(overview
-      ? [{ id: 'overview', label: 'Overview', shortLabel: 'Overview' }]
-      : []),
-    ...days.map(({ id, dayNumber, place, title }) => ({
-      id,
-      dayNumber,
-      label:
-        place && days.filter((day) => day.place === place).length === 1
-          ? place
-          : title,
-      shortLabel: place ? `Day ${dayNumber} · ${place}` : `Day ${dayNumber}`,
-    })),
-    ...extras.map(({ id, title }) => ({
-      id,
-      label: title,
-      shortLabel: /tip/i.test(title) ? 'Tips' : title,
-    })),
-  ];
+  let navItems: ItineraryNavItem[] = [];
+  if (itinerary) {
+    navItems = getStructuredNavItems(itinerary);
+  } else if (markdownSections) {
+    navItems = getMarkdownNavItems(markdownSections);
+  }
+  const hasSections =
+    !isEditing &&
+    (itinerary?.days.length ?? markdownSections?.days.length ?? 0) > 0;
   const activeId = useActiveSection(
     hasSections ? navItems.map(({ id }) => id) : []
   );
 
+  const itineraryText = itinerary ? itineraryToMarkdown(itinerary) : markdown;
   const heading = lengthOfTrip
     ? `Your ${lengthOfTrip}-day itinerary`
     : 'Your itinerary';
@@ -99,7 +236,7 @@ const TripDetailsComponent: FC<TripDetailsComponentProps> = ({
         departureAirport: values.departureAirport || undefined,
         timeOfArrival: formatTripTime(values.timeOfArrival),
         timeOfDeparture: formatTripTime(values.timeOfDeparture),
-        tripDetails: itinerary,
+        tripDetails: itineraryText,
       },
       getTripPdfFileName(values.destinations)
     );
@@ -114,20 +251,23 @@ const TripDetailsComponent: FC<TripDetailsComponentProps> = ({
         flexWrap: { md: 'wrap' },
       }}
     >
-      <Button
-        aria-label={isEditing ? 'Done editing' : 'Edit itinerary'}
-        size="small"
-        startIcon={isEditing ? <CheckIcon /> : <EditIcon />}
-        sx={{ height: { xs: 48, md: 44 } }}
-        variant={isDesktop ? 'text' : 'outlined'}
-        onClick={() => setIsEditing((editing) => !editing)}
-      >
-        {isDesktop && (isEditing ? 'Done editing' : 'Edit itinerary')}
-        {!isDesktop && (isEditing ? 'Done' : 'Edit')}
-      </Button>
+      {/* structured itineraries get direct editing in a later step */}
+      {!itinerary && (
+        <Button
+          aria-label={isEditing ? 'Done editing' : 'Edit itinerary'}
+          size="small"
+          startIcon={isEditing ? <CheckIcon /> : <EditIcon />}
+          sx={{ height: { xs: 48, md: 44 } }}
+          variant={isDesktop ? 'text' : 'outlined'}
+          onClick={() => setIsEditing((editing) => !editing)}
+        >
+          {isDesktop && (isEditing ? 'Done editing' : 'Edit itinerary')}
+          {!isDesktop && (isEditing ? 'Done' : 'Edit')}
+        </Button>
+      )}
       <Button
         aria-label="Download PDF"
-        disabled={isDownloading || !itinerary.trim()}
+        disabled={isDownloading || !itineraryText.trim()}
         size="small"
         startIcon={<DownloadIcon />}
         sx={{ height: { xs: 48, md: 44 } }}
@@ -235,13 +375,15 @@ const TripDetailsComponent: FC<TripDetailsComponentProps> = ({
         )}
 
         {/* kept mounted while hidden: the form unregisters fields that unmount */}
-        <Card
-          sx={{ display: isEditing ? 'block' : 'none', p: { xs: 2, md: 3 } }}
-        >
-          <TripDetailsField />
-        </Card>
+        {!itinerary && (
+          <Card
+            sx={{ display: isEditing ? 'block' : 'none', p: { xs: 2, md: 3 } }}
+          >
+            <TripDetailsField />
+          </Card>
+        )}
 
-        {!isEditing && !itinerary.trim() && (
+        {!itinerary && !isEditing && !markdown.trim() && (
           <Card sx={{ p: { xs: 2.5, md: 4 } }}>
             <Typography color="text.secondary">
               Your itinerary is empty. Click Edit itinerary to add details.
@@ -249,40 +391,25 @@ const TripDetailsComponent: FC<TripDetailsComponentProps> = ({
           </Card>
         )}
 
-        {!isEditing && itinerary.trim() && !hasSections && (
+        {!itinerary && !isEditing && markdown.trim() && !hasSections && (
           <Card sx={{ p: { xs: 2.5, md: 4 } }}>
-            <ItineraryMarkdownComponent markdown={itinerary} />
+            <ItineraryMarkdownComponent markdown={markdown} />
           </Card>
         )}
 
-        {hasSections && (
-          <>
-            {!isDesktop && (
-              <ItineraryNavComponent
-                activeId={activeId}
-                items={navItems}
-                variant="tabs"
-              />
-            )}
-            {overview && (
-              <Box
-                id="overview"
-                sx={{
-                  scrollMarginTop: SECTION_SCROLL_MARGIN,
-                  px: 0.5,
-                  '& p': { fontSize: { md: 17 }, lineHeight: { md: 1.75 } },
-                }}
-              >
-                <ItineraryMarkdownComponent markdown={overview} />
-              </Box>
-            )}
-            {days.map((day) => (
-              <DayCardComponent key={day.id} {...day} />
-            ))}
-            {extras.map((section) => (
-              <DayCardComponent key={section.id} {...section} />
-            ))}
-          </>
+        {hasSections && !isDesktop && (
+          <ItineraryNavComponent
+            activeId={activeId}
+            items={navItems}
+            variant="tabs"
+          />
+        )}
+
+        {hasSections && itinerary && (
+          <StructuredItinerary itinerary={itinerary} />
+        )}
+        {hasSections && markdownSections && (
+          <MarkdownItinerary sections={markdownSections} />
         )}
       </Box>
     </Box>

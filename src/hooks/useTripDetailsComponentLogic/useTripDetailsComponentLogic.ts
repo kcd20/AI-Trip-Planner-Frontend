@@ -6,8 +6,9 @@ import { useNavigate } from 'react-router-dom';
 
 import postSaveTrip, { postSaveTripReqInterface } from '../../api/postSaveTrip';
 import { PENDING_TRIP_STORAGE_KEY } from '../../constants';
-import { tripDetailsAtom } from '../../store/atoms';
+import { hasTripAtom, itineraryAtom, tripDetailsAtom } from '../../store/atoms';
 import TravelFormInterface from '../../types/TravelFormInterface';
+import buildTripProfile from '../../utils/buildTripProfile/buildTripProfile';
 import { formatTripTime } from '../../utils/tripTime/tripTime';
 import useSnackbar from '../useSnackbar/useSnackbar';
 
@@ -35,14 +36,20 @@ const useTripDetailsComponentLogic = ({
   const isSavingRef = useRef(false);
 
   const tripDetails = useAtomValue(tripDetailsAtom);
+  const itinerary = useAtomValue(itineraryAtom);
+  const hasTrip = useAtomValue(hasTripAtom);
 
   const { getValues: getTripDetailsValues, reset: resetTripDetails } =
     useFormContext();
 
   /** the save request, with times kept exactly as the user picked them */
   const buildSaveTripRequest = (
-    itinerary: string
+    markdown: string | undefined
   ): postSaveTripReqInterface => {
+    if (itinerary) {
+      return { profile: buildTripProfile(getMainFormValues()), itinerary };
+    }
+
     const {
       destinations,
       lengthOfTrip,
@@ -59,7 +66,7 @@ const useTripDetailsComponentLogic = ({
       departureAirport: departureAirport ?? undefined,
       timeOfArrival: formatTripTime(timeOfArrival),
       timeOfDeparture: formatTripTime(timeOfDeparture),
-      tripDetails: itinerary,
+      tripDetails: markdown ?? '',
     };
   };
 
@@ -70,7 +77,7 @@ const useTripDetailsComponentLogic = ({
 
     const { tripDetails: tripDetailsFormValue } = getTripDetailsValues();
 
-    if (!tripDetailsFormValue?.trim()) {
+    if (!itinerary && !tripDetailsFormValue?.trim()) {
       openSnackbar({
         severity: 'error',
         description: 'Your itinerary is empty. Add some details before saving.',
@@ -106,7 +113,7 @@ const useTripDetailsComponentLogic = ({
     navigate('/login');
   };
 
-  /** to prepopulate the trip details */
+  /** to prepopulate the editable markdown of an older trip */
   useEffect(() => {
     if (tripDetails && tripDetailsRef.current) {
       resetTripDetails({ tripDetails });
@@ -115,10 +122,10 @@ const useTripDetailsComponentLogic = ({
 
   /** back to the top, where the trip summary sits above the itinerary */
   useEffect(() => {
-    if (tripDetails && tripDetailsRef.current) {
+    if (hasTrip && tripDetailsRef.current) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-  }, [tripDetails]);
+  }, [hasTrip, itinerary, tripDetails]);
 
   return {
     isSignedIn: isSignedIn ?? false,

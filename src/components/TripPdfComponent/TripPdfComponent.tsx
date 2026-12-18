@@ -88,7 +88,18 @@ const renderBlock = (block: MarkdownBlock, index: number) => {
   }
 };
 
-const TripPdfComponent: FC<Omit<SavedTripsInterface, 'createdOn' | 'id'>> = ({
+/** the trip details shown in the PDF; the itinerary is markdown */
+export type TripPdfProps = Pick<
+  SavedTripsInterface,
+  | 'destinations'
+  | 'lengthOfTrip'
+  | 'arrivalAirport'
+  | 'departureAirport'
+  | 'timeOfArrival'
+  | 'timeOfDeparture'
+> & { tripDetails: string };
+
+const TripPdfComponent: FC<TripPdfProps> = ({
   destinations,
   lengthOfTrip,
   arrivalAirport,

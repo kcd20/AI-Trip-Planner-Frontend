@@ -147,11 +147,39 @@ describe('SavedTripsComponent', () => {
 
     expect(mockDownloadTripPdf).toHaveBeenCalledWith(
       expect.objectContaining({
-        id: 'mockId',
         destinations: ['Tokyo', 'Osaka'],
         tripDetails: 'Some details',
       }),
       expect.stringMatching(/_Tokyo_Osaka_itinerary\.pdf$/)
+    );
+  });
+
+  test('builds the PDF from a structured itinerary when the trip has one', () => {
+    mockSavedTrips.mockReturnValue({
+      data: [
+        {
+          ...SAVED_TRIPS.data[1],
+          tripDetails: undefined,
+          itinerary: {
+            overview: 'Snow and seafood.',
+            days: [],
+            tips: [{ title: 'Dress', text: 'Bring a jacket.' }],
+          },
+        },
+      ],
+    });
+    renderComponent(true);
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Download PDF of trip Hokkaido' })
+    );
+
+    expect(mockDownloadTripPdf).toHaveBeenCalledWith(
+      expect.objectContaining({
+        tripDetails:
+          'Snow and seafood.\n\n### Travel tips\n- **Dress:** Bring a jacket.',
+      }),
+      expect.any(String)
     );
   });
 

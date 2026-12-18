@@ -1,25 +1,21 @@
 import axios from 'axios';
 
-interface postGenerateTripReqInterface {
-  destinations: string[];
-  lengthOfTrip: string;
-  arrivalAirport?: string;
-  departureAirport?: string;
-  timeOfArrival?: string;
-  timeOfDeparture?: string;
-}
+import { TripItinerary, TripProfile } from '../types/TripItinerary';
 
 const postGenerateTrip = async (
-  postGenerateTripReq: postGenerateTripReqInterface,
+  profile: TripProfile,
   signal?: AbortSignal
-): Promise<string> => {
-  const { data } = await axios.post(
+): Promise<TripItinerary> => {
+  const { data } = await axios.post<{ itinerary?: TripItinerary }>(
     `${import.meta.env.VITE_API_URL}/generate`,
-    postGenerateTripReq,
+    { profile },
     // generous timeout: the backend host can take a while to wake from idle
     { timeout: 90000, signal }
   );
-  return data;
+  if (!Array.isArray(data?.itinerary?.days)) {
+    throw new Error('The trip planner returned an unexpected response.');
+  }
+  return data.itinerary;
 };
 
 export default postGenerateTrip;

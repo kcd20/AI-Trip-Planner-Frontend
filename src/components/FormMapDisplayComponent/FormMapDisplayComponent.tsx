@@ -13,7 +13,7 @@ import {
 
 import { CONTENT_MAX_WIDTH } from '../../config/theme';
 import useFormMapDisplayComponentLogic from '../../hooks/useFormMapDisplayComponentLogic/useFormMapDisplayComponentLogic';
-import { disableActionsAtom, tripDetailsAtom } from '../../store/atoms';
+import { disableActionsAtom, hasTripAtom } from '../../store/atoms';
 import TravelFormInterface from '../../types/TravelFormInterface';
 import { formatTripTime } from '../../utils/tripTime/tripTime';
 import FormComponent from '../FormComponent/FormComponent';
@@ -37,7 +37,7 @@ const FormMapDisplayComponent: FC<FormMapDisplayComponentProps> = ({
   resetTripDetails,
 }) => {
   const isGenerating = useAtomValue(disableActionsAtom);
-  const tripDetails = useAtomValue(tripDetailsAtom);
+  const hasTrip = useAtomValue(hasTripAtom);
   const [
     destinations = [],
     lengthOfTrip = '',
@@ -72,7 +72,7 @@ const FormMapDisplayComponent: FC<FormMapDisplayComponentProps> = ({
 
   // once submitted, the form is swapped for a summary; it stays mounted
   // (hidden) because the form unregisters fields that unmount
-  const showForm = !isGenerating && tripDetails === '';
+  const showForm = !isGenerating && !hasTrip;
 
   return (
     <Box

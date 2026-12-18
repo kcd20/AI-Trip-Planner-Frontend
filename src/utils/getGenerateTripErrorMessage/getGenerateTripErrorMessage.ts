@@ -6,6 +6,8 @@ export const GENERATE_TRIP_ERROR_MESSAGES = {
   rateLimited:
     'Lots of people are planning trips right now. Please wait a minute and try again.',
   overloaded: 'The AI is busy at the moment. Please try again shortly.',
+  unreadable:
+    "The AI returned an itinerary we couldn't read. Please try again.",
   network:
     "Couldn't reach the trip planner. Check your connection and try again.",
   generic: 'There was an error generating your trip. Please try again.',
@@ -36,6 +38,8 @@ const getGenerateTripErrorMessage = (error: unknown): string | null => {
   switch (error.response.status) {
     case 429:
       return GENERATE_TRIP_ERROR_MESSAGES.rateLimited;
+    case 502:
+      return GENERATE_TRIP_ERROR_MESSAGES.unreadable;
     case 503:
       return GENERATE_TRIP_ERROR_MESSAGES.overloaded;
     default:

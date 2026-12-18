@@ -1,6 +1,8 @@
 import { AlertColor } from '@mui/material';
 import { atom } from 'jotai';
 
+import { TripItinerary } from '../types/TripItinerary';
+
 export const disableFormAtom = atom(false);
 export const disableActionsAtom = atom(false);
 
@@ -31,4 +33,11 @@ export const modalPropsAtom = atom<{
 });
 
 // Trip details
+/** a structured itinerary, from /generate or a saved trip */
+export const itineraryAtom = atom<TripItinerary | null>(null);
+/** markdown itinerary: only for trips saved before itineraries were structured */
 export const tripDetailsAtom = atom('');
+/** true once there's an itinerary of either kind to show */
+export const hasTripAtom = atom(
+  (get) => get(itineraryAtom) !== null || get(tripDetailsAtom) !== ''
+);

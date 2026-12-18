@@ -9,10 +9,10 @@ import HeroComponent from '../../components/HeroComponent/HeroComponent';
 import TripDetailsComponent from '../../components/TripDetailsComponent/TripDetailsComponent';
 import { TravelForm, travelFormSchema } from '../../config/formSchema';
 import { TRAVEL_FORM_DEFAULT_VALUES } from '../../constants';
-import { disableActionsAtom, tripDetailsAtom } from '../../store/atoms';
+import { disableActionsAtom, hasTripAtom } from '../../store/atoms';
 
 const TripPlannerPage: FC = () => {
-  const tripDetails = useAtomValue(tripDetailsAtom);
+  const hasTrip = useAtomValue(hasTripAtom);
   const isGenerating = useAtomValue(disableActionsAtom);
 
   const mainFormMethods = useForm<TravelForm>({
@@ -34,8 +34,8 @@ const TripPlannerPage: FC = () => {
   const { reset: resetTripDetails } = tripDetailsFormMethods;
 
   return (
-    <Box component="main" sx={{ pb: tripDetails ? 0 : 8 }}>
-      {!tripDetails && !isGenerating && <HeroComponent />}
+    <Box component="main" sx={{ pb: hasTrip ? 0 : 8 }}>
+      {!hasTrip && !isGenerating && <HeroComponent />}
       <FormProvider {...mainFormMethods}>
         <FormMapDisplayComponent
           getMainFormValues={getMainFormValues}
@@ -45,7 +45,7 @@ const TripPlannerPage: FC = () => {
         />
       </FormProvider>
       <FormProvider {...tripDetailsFormMethods}>
-        {tripDetails && (
+        {hasTrip && (
           <TripDetailsComponent getMainFormValues={getMainFormValues} />
         )}
       </FormProvider>

@@ -4,7 +4,11 @@ import { useCallback, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import { PENDING_TRIP_STORAGE_KEY } from '../../constants';
-import { disableFormAtom, tripDetailsAtom } from '../../store/atoms';
+import {
+  disableFormAtom,
+  itineraryAtom,
+  tripDetailsAtom,
+} from '../../store/atoms';
 
 interface UseNavbarComponentLogicReturnInterface {
   isSignedIn: boolean;
@@ -17,6 +21,7 @@ const useNavbarComponentLogic = (): UseNavbarComponentLogicReturnInterface => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const setTripDetails = useSetAtom(tripDetailsAtom);
+  const setItinerary = useSetAtom(itineraryAtom);
   const setDisableForm = useSetAtom(disableFormAtom);
 
   const isOnLoginOrRegisterPage = useMemo(
@@ -28,8 +33,9 @@ const useNavbarComponentLogic = (): UseNavbarComponentLogicReturnInterface => {
     sessionStorage.removeItem(PENDING_TRIP_STORAGE_KEY);
     setDisableForm(false);
     setTripDetails('');
+    setItinerary(null);
     navigate('/');
-  }, [navigate, setDisableForm, setTripDetails]);
+  }, [navigate, setDisableForm, setItinerary, setTripDetails]);
 
   return {
     isSignedIn: isSignedIn || false,

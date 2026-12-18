@@ -1,12 +1,19 @@
 import '@testing-library/jest-dom';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
 import { ReactNode } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
 
-import { tripDetailsAtom } from '../../store/atoms';
+import { itineraryAtom, tripDetailsAtom } from '../../store/atoms';
+import { TripItinerary } from '../../types/TripItinerary';
 
 import TripDetailsComponent from './TripDetailsComponent';
 
@@ -76,9 +83,75 @@ const getMainFormValues = vi.fn(() => ({
   departureAirport: '',
 }));
 
-const renderComponent = (tripDetails = ITINERARY) => {
+const STRUCTURED: TripItinerary = {
+  overview: 'Two busy days.',
+  days: [
+    {
+      id: 'd1',
+      dayNumber: 1,
+      prefecture: 'Tokyo',
+      title: 'Old and new',
+      slots: [
+        {
+          id: 'd1-afternoon',
+          period: 'afternoon',
+          area: 'Asakusa',
+          items: [
+            {
+              id: 'i1',
+              place: 'Senso-ji Temple',
+              note: 'Tokyo’s oldest temple.',
+              userAdded: false,
+            },
+          ],
+        },
+        {
+          id: 'd1-evening',
+          period: 'evening',
+          area: 'Shinjuku',
+          items: [
+            {
+              id: 'i2',
+              place: 'Omoide Yokocho',
+              note: 'Yakitori stalls.',
+              userAdded: false,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: 'd2',
+      dayNumber: 2,
+      prefecture: 'Kyoto',
+      title: 'Temples',
+      slots: [
+        {
+          id: 'd2-morning',
+          period: 'morning',
+          area: 'Fushimi',
+          items: [
+            {
+              id: 'i3',
+              place: 'Fushimi Inari',
+              note: 'Torii gates.',
+              userAdded: false,
+            },
+          ],
+        },
+      ],
+    },
+  ],
+  tips: [{ title: 'Transport', text: 'Get an IC card.' }],
+};
+
+const renderComponent = (
+  tripDetails = ITINERARY,
+  itinerary: TripItinerary | null = null
+) => {
   const store = createStore();
   store.set(tripDetailsAtom, tripDetails);
+  store.set(itineraryAtom, itinerary);
   const Wrapper = ({ children }: { children: ReactNode }) => {
     const methods = useForm();
     return (
@@ -223,5 +296,71 @@ describe('TripDetailsComponent', () => {
     renderComponent();
 
     expect(screen.getByRole('button', { name: 'Saving…' })).toBeDisabled();
+  });
+
+  describe('with a structured itinerary', () => {
+    it('shows each day with only the times of day it has', () => {
+      renderComponent('', STRUCTURED);
+
+      expect(screen.getByText('Two busy days.')).toBeInTheDocument();
+      const [day1, day2, tips] = screen.getAllByRole('article');
+      expect(day1).toHaveTextContent('DAY 1');
+      expect(
+        within(day1).getByRole('heading', { name: 'Old and new' })
+      ).toBeInTheDocument();
+      expect(
+        within(day1).getByRole('heading', { name: 'Afternoon · Asakusa' })
+      ).toBeInTheDocument();
+      expect(
+        within(day1).getByRole('heading', { name: 'Evening · Shinjuku' })
+      ).toBeInTheDocument();
+      expect(
+        within(day1).queryByRole('heading', { name: /Morning/ })
+      ).not.toBeInTheDocument();
+      expect(within(day1).getByText('Senso-ji Temple').tagName).toBe('STRONG');
+      expect(day1).toHaveTextContent(
+        'Senso-ji Temple – Tokyo’s oldest temple.'
+      );
+      expect(
+        within(day2).getByRole('heading', { name: 'Morning · Fushimi' })
+      ).toBeInTheDocument();
+      expect(tips).toHaveTextContent('Transport: Get an IC card.');
+    });
+
+    it('lists the days and tips to jump to', () => {
+      renderComponent('', STRUCTURED);
+
+      const nav = screen.getByRole('navigation', {
+        name: 'Itinerary sections',
+      });
+      expect(nav).toHaveTextContent('Overview');
+      expect(nav).toHaveTextContent('Day 1 · Tokyo');
+      expect(nav).toHaveTextContent('Day 2 · Kyoto');
+      expect(nav).toHaveTextContent('Tips');
+    });
+
+    it('has no markdown editing', () => {
+      renderComponent('', STRUCTURED);
+
+      expect(
+        screen.queryByRole('button', { name: 'Edit itinerary' })
+      ).not.toBeInTheDocument();
+      expect(screen.queryByText('TripDetailsField')).not.toBeInTheDocument();
+    });
+
+    it('downloads the PDF from the structured itinerary', () => {
+      renderComponent('', STRUCTURED);
+
+      fireEvent.click(screen.getByRole('button', { name: 'Download PDF' }));
+
+      expect(mockDownloadTripPdf).toHaveBeenCalledWith(
+        expect.objectContaining({
+          tripDetails: expect.stringContaining(
+            '### Day 1: Tokyo – Old and new\n\n#### Afternoon · Asakusa'
+          ),
+        }),
+        'Tokyo_Kyoto_itinerary.pdf'
+      );
+    });
   });
 });

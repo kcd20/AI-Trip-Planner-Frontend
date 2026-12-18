@@ -1,6 +1,15 @@
 import axios from 'axios';
 
-export interface postSaveTripReqInterface {
+import { TripItinerary, TripProfile } from '../types/TripItinerary';
+
+/** a structured trip, as /generate returned it */
+interface SaveStructuredTripRequest {
+  profile: TripProfile;
+  itinerary: TripItinerary;
+}
+
+/** an older markdown trip, opened from the saved list */
+interface SaveMarkdownTripRequest {
   destinations: string[];
   lengthOfTrip: string;
   arrivalAirport?: string;
@@ -9,6 +18,10 @@ export interface postSaveTripReqInterface {
   timeOfDeparture?: string;
   tripDetails: string;
 }
+
+export type postSaveTripReqInterface =
+  | SaveStructuredTripRequest
+  | SaveMarkdownTripRequest;
 
 const postSaveTrip = async (
   postSaveTripReq: postSaveTripReqInterface,

@@ -1,7 +1,7 @@
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import Typography from '@mui/material/Typography';
-import { FC } from 'react';
+import { FC, ReactNode } from 'react';
 
 import { COLORS, HEADING_FONT } from '../../config/theme';
 import ItineraryMarkdownComponent from '../ItineraryMarkdownComponent/ItineraryMarkdownComponent';
@@ -12,7 +12,9 @@ export const SECTION_SCROLL_MARGIN = { xs: '64px', md: '104px' };
 interface DayCardComponentProps {
   id: string;
   title: string;
-  body: string;
+  /** markdown content; or pass children instead */
+  body?: string;
+  children?: ReactNode;
   dayNumber?: number;
   place?: string;
 }
@@ -22,6 +24,7 @@ const DayCardComponent: FC<DayCardComponentProps> = ({
   id,
   title,
   body,
+  children,
   dayNumber,
   place,
 }) => {
@@ -83,6 +86,7 @@ const DayCardComponent: FC<DayCardComponentProps> = ({
         </Typography>
       </Box>
       {body && <ItineraryMarkdownComponent markdown={body} />}
+      {children}
     </Card>
   );
 };

@@ -42,6 +42,12 @@ describe('getGenerateTripErrorMessage', () => {
     );
   });
 
+  it('returns the unreadable itinerary message for a 502', () => {
+    expect(getGenerateTripErrorMessage(responseError(502))).toBe(
+      GENERATE_TRIP_ERROR_MESSAGES.unreadable
+    );
+  });
+
   it('returns the overloaded message for a 503', () => {
     expect(getGenerateTripErrorMessage(responseError(503))).toBe(
       GENERATE_TRIP_ERROR_MESSAGES.overloaded

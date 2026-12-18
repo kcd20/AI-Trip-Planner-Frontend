@@ -1,9 +1,9 @@
 import { useCallback, useState } from 'react';
 
-import SavedTripsInterface from '../../types/SavedTripsInterface';
+import type { TripPdfProps } from '../../components/TripPdfComponent/TripPdfComponent';
 import useSnackbar from '../useSnackbar/useSnackbar';
 
-export type TripPdfData = Omit<SavedTripsInterface, 'createdOn' | 'id'>;
+export type TripPdfData = TripPdfProps;
 
 /** "Tokyo_Kyoto_itinerary.pdf", or with the date the trip was saved */
 export const getTripPdfFileName = (

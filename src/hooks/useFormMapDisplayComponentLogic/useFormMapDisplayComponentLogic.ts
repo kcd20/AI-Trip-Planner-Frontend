@@ -9,13 +9,15 @@ import postGenerateTrip from '../../api/postGenerateTrip';
 import {
   disableActionsAtom,
   disableFormAtom,
+  itineraryAtom,
   modalPropsAtom,
   openModalAtom,
   tripDetailsAtom,
 } from '../../store/atoms';
 import TravelFormInterface from '../../types/TravelFormInterface';
+import buildTripProfile from '../../utils/buildTripProfile/buildTripProfile';
 import getGenerateTripErrorMessage from '../../utils/getGenerateTripErrorMessage/getGenerateTripErrorMessage';
-import { formatTripTime, parseTripTime } from '../../utils/tripTime/tripTime';
+import { parseTripTime } from '../../utils/tripTime/tripTime';
 import useSnackbar from '../useSnackbar/useSnackbar';
 
 interface UseFormMapDisplayComponentLogicParamsInterface {
@@ -46,6 +48,7 @@ const useFormMapDisplayComponentLogic = ({
   const setDisableAction = useSetAtom(disableActionsAtom);
   const setDisableForm = useSetAtom(disableFormAtom);
   const setTripDetails = useSetAtom(tripDetailsAtom);
+  const setItinerary = useSetAtom(itineraryAtom);
 
   const abortControllerRef = useRef<AbortController | null>(null);
 
@@ -53,28 +56,14 @@ const useFormMapDisplayComponentLogic = ({
     const abortController = new AbortController();
     abortControllerRef.current = abortController;
     setDisableAction(true);
-    const {
-      destinations,
-      lengthOfTrip,
-      arrivalAirport,
-      departureAirport,
-      timeOfArrival,
-      timeOfDeparture,
-    } = getMainFormValues();
 
     try {
-      const data = await postGenerateTrip(
-        {
-          destinations,
-          lengthOfTrip,
-          arrivalAirport,
-          departureAirport,
-          timeOfArrival: formatTripTime(timeOfArrival),
-          timeOfDeparture: formatTripTime(timeOfDeparture),
-        },
+      const itinerary = await postGenerateTrip(
+        buildTripProfile(getMainFormValues()),
         abortController.signal
       );
-      setTripDetails(data);
+      setTripDetails('');
+      setItinerary(itinerary);
       setDisableForm(true);
     } catch (error) {
       const description = getGenerateTripErrorMessage(error);
@@ -100,6 +89,7 @@ const useFormMapDisplayComponentLogic = ({
         'Editing your trip details will remove the generated itinerary.',
       actionText: 'Proceed to edit?',
       proceedAction: () => {
+        setItinerary(null);
         setTripDetails('');
         setDisableForm(false);
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -121,7 +111,9 @@ const useFormMapDisplayComponentLogic = ({
         const data = await getTrip(state, token);
 
         setDisableForm(true);
-        setTripDetails(data.tripDetails);
+        // older trips have markdown instead of a structured itinerary
+        setItinerary(data.itinerary ?? null);
+        setTripDetails(data.itinerary ? '' : (data.tripDetails ?? ''));
 
         resetMainForm({
           destinations: data.destinations,
@@ -133,7 +125,7 @@ const useFormMapDisplayComponentLogic = ({
         });
 
         resetTripDetails({
-          tripDetails: data.tripDetails,
+          tripDetails: data.itinerary ? undefined : data.tripDetails,
         });
       } catch (error) {
         setDisableForm(false);
@@ -148,6 +140,7 @@ const useFormMapDisplayComponentLogic = ({
     resetTripDetails,
     setDisableAction,
     setDisableForm,
+    setItinerary,
     setTripDetails,
     state,
   ]);
