@@ -2,9 +2,12 @@ import BookmarkBorderIcon from '@mui/icons-material/BookmarkBorder';
 import CheckIcon from '@mui/icons-material/Check';
 import DownloadIcon from '@mui/icons-material/Download';
 import EditIcon from '@mui/icons-material/Edit';
+import UndoIcon from '@mui/icons-material/Undo';
+import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
+import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import { useAtomValue } from 'jotai';
@@ -17,6 +20,7 @@ import useActiveSection from '../../hooks/useActiveSection/useActiveSection';
 import useDownloadTripPdf, {
   getTripPdfFileName,
 } from '../../hooks/useDownloadTripPdf/useDownloadTripPdf';
+import useItineraryEditor from '../../hooks/useItineraryEditor/useItineraryEditor';
 import useTripDetailsComponentLogic from '../../hooks/useTripDetailsComponentLogic/useTripDetailsComponentLogic';
 import { itineraryAtom, tripDetailsAtom } from '../../store/atoms';
 import TravelFormInterface from '../../types/TravelFormInterface';
@@ -104,9 +108,10 @@ const getMarkdownNavItems = ({
   ];
 };
 
-const StructuredItinerary: FC<{ itinerary: TripItinerary }> = ({
-  itinerary: { overview, days, tips },
-}) => (
+const StructuredItinerary: FC<{
+  itinerary: TripItinerary;
+  isEditing: boolean;
+}> = ({ itinerary: { overview, days, tips }, isEditing }) => (
   <>
     {overview && (
       <Typography
@@ -130,7 +135,7 @@ const StructuredItinerary: FC<{ itinerary: TripItinerary }> = ({
         place={prefecture}
         title={title}
       >
-        <DaySlotsComponent slots={slots} />
+        <DaySlotsComponent dayId={id} isEditing={isEditing} slots={slots} />
       </DayCardComponent>
     ))}
     {tips.length > 0 && (
@@ -189,6 +194,7 @@ const TripDetailsComponent: FC<TripDetailsComponentProps> = ({
     });
   const { downloadTripPdf, isDownloading } = useDownloadTripPdf();
   const [isEditing, setIsEditing] = useState(false);
+  const { undo, undoLabel } = useItineraryEditor();
   const isDesktop = useMediaQuery(theme.breakpoints.up('md'));
 
   const itinerary = useAtomValue(itineraryAtom);
@@ -214,9 +220,10 @@ const TripDetailsComponent: FC<TripDetailsComponentProps> = ({
   } else if (markdownSections) {
     navItems = getMarkdownNavItems(markdownSections);
   }
-  const hasSections =
-    !isEditing &&
-    (itinerary?.days.length ?? markdownSections?.days.length ?? 0) > 0;
+  // structured trips are edited in place; markdown ones swap to a text box
+  const hasSections = itinerary
+    ? itinerary.days.length > 0
+    : !isEditing && (markdownSections?.days.length ?? 0) > 0;
   const activeId = useActiveSection(
     hasSections ? navItems.map(({ id }) => id) : []
   );
@@ -254,31 +261,45 @@ const TripDetailsComponent: FC<TripDetailsComponentProps> = ({
         flexWrap: { md: 'wrap' },
       }}
     >
-      {/* structured itineraries get direct editing in a later step */}
-      {!itinerary && (
-        <Button
-          aria-label={isEditing ? 'Done editing' : 'Edit itinerary'}
-          size="small"
-          startIcon={isEditing ? <CheckIcon /> : <EditIcon />}
-          sx={{ height: { xs: 48, md: 44 } }}
-          variant={isDesktop ? 'text' : 'outlined'}
-          onClick={() => setIsEditing((editing) => !editing)}
-        >
-          {isDesktop && (isEditing ? 'Done editing' : 'Edit itinerary')}
-          {!isDesktop && (isEditing ? 'Done' : 'Edit')}
-        </Button>
+      {isEditing && undoLabel && (
+        <Tooltip title={`Undo ${undoLabel}`}>
+          <Button
+            aria-label={`Undo ${undoLabel}`}
+            size="small"
+            sx={{ height: { xs: 48, md: 44 }, minWidth: 48 }}
+            variant={isDesktop ? 'text' : 'outlined'}
+            onClick={undo}
+          >
+            <UndoIcon />
+          </Button>
+        </Tooltip>
       )}
       <Button
-        aria-label="Download PDF"
-        disabled={isDownloading || !itineraryText.trim()}
+        aria-label={isEditing ? 'Done editing' : 'Edit itinerary'}
         size="small"
-        startIcon={<DownloadIcon />}
+        startIcon={isEditing ? <CheckIcon /> : <EditIcon />}
         sx={{ height: { xs: 48, md: 44 } }}
-        variant="outlined"
-        onClick={onClickDownload}
+        variant={isDesktop ? 'text' : 'outlined'}
+        onClick={() => setIsEditing((editing) => !editing)}
       >
-        {isDesktop ? 'Download PDF' : 'PDF'}
+        {/* short while editing, so Undo fits on the same line */}
+        {isEditing && 'Done'}
+        {!isEditing && (isDesktop ? 'Edit itinerary' : 'Edit')}
       </Button>
+      {/* the mobile bar has room for three buttons while editing */}
+      {(isDesktop || !isEditing) && (
+        <Button
+          aria-label="Download PDF"
+          disabled={isDownloading || !itineraryText.trim()}
+          size="small"
+          startIcon={<DownloadIcon />}
+          sx={{ height: { xs: 48, md: 44 } }}
+          variant="outlined"
+          onClick={onClickDownload}
+        >
+          {isDesktop ? 'Download PDF' : 'PDF'}
+        </Button>
+      )}
       <Button
         disabled={isSaving}
         size="small"
@@ -408,8 +429,15 @@ const TripDetailsComponent: FC<TripDetailsComponentProps> = ({
           />
         )}
 
+        {itinerary && isEditing && (
+          <Alert severity="info">
+            Change, move or remove any place, or add your own. Your changes are
+            used when you save or download the trip.
+          </Alert>
+        )}
+
         {hasSections && itinerary && (
-          <StructuredItinerary itinerary={itinerary} />
+          <StructuredItinerary isEditing={isEditing} itinerary={itinerary} />
         )}
         {hasSections && markdownSections && (
           <MarkdownItinerary sections={markdownSections} />

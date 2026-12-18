@@ -339,13 +339,141 @@ describe('TripDetailsComponent', () => {
       expect(nav).toHaveTextContent('Tips');
     });
 
-    it('has no markdown editing', () => {
+    it('edits places in place, without the markdown text box', () => {
       renderComponent('', STRUCTURED);
 
       expect(
-        screen.queryByRole('button', { name: 'Edit itinerary' })
+        screen.queryByRole('button', { name: 'Remove Senso-ji Temple' })
       ).not.toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Edit itinerary' }));
+
       expect(screen.queryByText('TripDetailsField')).not.toBeInTheDocument();
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'Change, move or remove any place'
+      );
+      // the days stay on screen while editing
+      expect(screen.getAllByRole('article')).toHaveLength(3);
+      expect(
+        screen.getByRole('button', { name: 'Done editing' })
+      ).toBeInTheDocument();
+    });
+
+    it('changes a place and its note', () => {
+      renderComponent('', STRUCTURED);
+      fireEvent.click(screen.getByRole('button', { name: 'Edit itinerary' }));
+
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Edit Senso-ji Temple' })
+      );
+      fireEvent.change(
+        screen.getByRole('textbox', { name: 'Place or activity' }),
+        { target: { value: 'Asakusa Shrine' } }
+      );
+      fireEvent.change(screen.getByRole('textbox', { name: 'Note' }), {
+        target: { value: 'Next to Senso-ji.' },
+      });
+      fireEvent.click(screen.getByRole('button', { name: 'Save place' }));
+
+      const [day1] = screen.getAllByRole('article');
+      expect(day1).toHaveTextContent('Asakusa Shrine – Next to Senso-ji.');
+      expect(day1).not.toHaveTextContent('Senso-ji Temple');
+    });
+
+    it('needs a place name to save', () => {
+      renderComponent('', STRUCTURED);
+      fireEvent.click(screen.getByRole('button', { name: 'Edit itinerary' }));
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Edit Senso-ji Temple' })
+      );
+
+      fireEvent.change(
+        screen.getByRole('textbox', { name: 'Place or activity' }),
+        { target: { value: '  ' } }
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Save place' }));
+
+      expect(
+        screen.getByText('Enter a place or activity.')
+      ).toBeInTheDocument();
+    });
+
+    it('removes a place, and undoes it', () => {
+      renderComponent('', STRUCTURED);
+      fireEvent.click(screen.getByRole('button', { name: 'Edit itinerary' }));
+
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Remove Omoide Yokocho' })
+      );
+
+      const [day1] = screen.getAllByRole('article');
+      expect(day1).not.toHaveTextContent('Omoide Yokocho');
+      // its evening is now empty, so it goes
+      expect(
+        within(day1).queryByRole('heading', { name: /Evening/ })
+      ).not.toBeInTheDocument();
+
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Undo remove Omoide Yokocho' })
+      );
+
+      expect(screen.getAllByRole('article')[0]).toHaveTextContent(
+        'Omoide Yokocho'
+      );
+      expect(
+        screen.queryByRole('button', { name: /^Undo/ })
+      ).not.toBeInTheDocument();
+    });
+
+    it('adds a place of your own to the chosen time of day', () => {
+      renderComponent('', STRUCTURED);
+      fireEvent.click(screen.getByRole('button', { name: 'Edit itinerary' }));
+
+      const [day1] = screen.getAllByRole('article');
+      fireEvent.click(
+        within(day1).getByRole('button', { name: 'Add a place' })
+      );
+      fireEvent.mouseDown(
+        within(day1).getByRole('combobox', { name: 'Time of day' })
+      );
+      fireEvent.click(screen.getByRole('option', { name: 'Morning' }));
+      fireEvent.change(
+        within(day1).getByRole('textbox', { name: 'Place or activity' }),
+        { target: { value: 'Tsukiji Outer Market' } }
+      );
+      fireEvent.click(within(day1).getByRole('button', { name: 'Add place' }));
+
+      const morning = within(day1).getByRole('heading', { name: 'Morning' });
+      expect(morning).toBeInTheDocument();
+      expect(day1).toHaveTextContent('Tsukiji Outer MarketAdded by you');
+      // morning comes before the afternoon
+      expect(
+        within(day1)
+          .getAllByRole('heading', { level: 3 })
+          .map((heading) => heading.textContent?.split('·')[0])
+      ).toEqual(['Morning', 'Afternoon', 'Evening']);
+    });
+
+    it('moves a place to another time of day', () => {
+      renderComponent('', STRUCTURED);
+      fireEvent.click(screen.getByRole('button', { name: 'Edit itinerary' }));
+
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Move Senso-ji Temple' })
+      );
+      fireEvent.click(
+        screen.getByRole('menuitem', { name: 'Move to evening' })
+      );
+
+      const [day1] = screen.getAllByRole('article');
+      expect(
+        within(day1)
+          .getAllByRole('heading', { level: 3 })
+          .map((heading) => heading.textContent?.split('·')[0])
+      ).toEqual(['Evening']);
+      expect(day1).toHaveTextContent(
+        'Omoide Yokocho – Yakitori stalls.Senso-ji Temple'
+      );
     });
 
     it('downloads the PDF from the structured itinerary', () => {

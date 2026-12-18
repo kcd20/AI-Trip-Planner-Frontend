@@ -55,3 +55,12 @@ export const wizardMaxStepAtom = atomWithStorage(
   undefined,
   { getOnInit: true }
 );
+
+/**
+ * Edits made to the itinerary, newest last, for undo. An entry only counts
+ * while its `after` is still the itinerary on screen, so generating or
+ * loading another trip leaves nothing to undo without clearing this.
+ */
+export const itineraryHistoryAtom = atom<
+  { before: TripItinerary; after: TripItinerary; label: string }[]
+>([]);
