@@ -1,4 +1,4 @@
-import { useAtom } from 'jotai';
+import { useAtom, useStore } from 'jotai';
 import { useCallback } from 'react';
 
 import { itineraryAtom, itineraryHistoryAtom } from '../../store/atoms';
@@ -20,26 +20,28 @@ interface UseItineraryEditorReturnInterface {
 const useItineraryEditor = (): UseItineraryEditorReturnInterface => {
   const [itinerary, setItinerary] = useAtom(itineraryAtom);
   const [history, setHistory] = useAtom(itineraryHistoryAtom);
+  const store = useStore();
 
   const last = history.at(-1);
   const canUndo = !!itinerary && last?.after === itinerary;
 
   const edit = useCallback(
     (change: (current: TripItinerary) => TripItinerary, label: string) => {
-      if (!itinerary) {
+      // read now, not at render: an AI change lands after other edits may
+      // have been made, and must build on them
+      const before = store.get(itineraryAtom);
+      if (!before) {
         return;
       }
-      const after = change(itinerary);
+      const after = change(before);
       setItinerary(after);
       setHistory((entries) => {
         // entries for an older itinerary no longer apply
-        const current = entries.at(-1)?.after === itinerary ? entries : [];
-        return [...current, { before: itinerary, after, label }].slice(
-          -MAX_HISTORY
-        );
+        const current = entries.at(-1)?.after === before ? entries : [];
+        return [...current, { before, after, label }].slice(-MAX_HISTORY);
       });
     },
-    [itinerary, setHistory, setItinerary]
+    [setHistory, setItinerary, store]
   );
 
   const undo = useCallback(() => {

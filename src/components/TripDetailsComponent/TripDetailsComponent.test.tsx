@@ -4,14 +4,16 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
   within,
 } from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
 import { ReactNode } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { MemoryRouter } from 'react-router-dom';
-import { vi } from 'vitest';
+import { Mock, vi } from 'vitest';
 
+import postRefineTrip from '../../api/postRefineTrip';
 import { itineraryAtom, tripDetailsAtom } from '../../store/atoms';
 import { TripItinerary } from '../../types/TripItinerary';
 
@@ -26,6 +28,8 @@ vi.mock('@clerk/clerk-react', async (importOriginal) => {
     }),
   };
 });
+
+vi.mock('../../api/postRefineTrip');
 
 vi.mock('../../fields/TripDetailsField/TripDetailsField', () => ({
   default: vi.fn(() => <div>TripDetailsField</div>),
@@ -522,6 +526,135 @@ describe('TripDetailsComponent', () => {
       expect(
         screen.getByRole('option', { name: 'Afternoon (full)' })
       ).toHaveAttribute('aria-disabled', 'true');
+    });
+
+    describe('changing a day with AI', () => {
+      const openRefineForm = () => {
+        renderComponent('', STRUCTURED);
+        fireEvent.click(screen.getByRole('button', { name: 'Edit itinerary' }));
+        const [day1] = screen.getAllByRole('article');
+        fireEvent.click(
+          within(day1).getByRole('button', { name: 'Change with AI' })
+        );
+        expect(
+          within(day1).getByRole('form', { name: 'Change day 1 with AI' })
+        ).toBeInTheDocument();
+        return day1;
+      };
+
+      it('is only offered while editing', () => {
+        renderComponent('', STRUCTURED);
+        expect(
+          screen.queryByRole('button', { name: 'Change with AI' })
+        ).not.toBeInTheDocument();
+      });
+
+      it('replaces the part of the day the AI changed, and undoes it', async () => {
+        (postRefineTrip as Mock).mockResolvedValue({
+          ...STRUCTURED.days[0],
+          title: 'Slower start',
+          slots: [
+            {
+              id: 'd1-morning',
+              period: 'morning',
+              area: 'Yanaka',
+              items: [
+                {
+                  id: 'new-1',
+                  place: 'Yanaka Ginza',
+                  note: 'Old shopping street.',
+                  userAdded: false,
+                },
+              ],
+            },
+            ...STRUCTURED.days[0].slots,
+          ],
+        });
+        const day1 = openRefineForm();
+
+        fireEvent.mouseDown(
+          within(day1).getByRole('combobox', { name: 'Change' })
+        );
+        fireEvent.click(screen.getByRole('option', { name: 'Morning' }));
+        fireEvent.click(
+          within(day1).getByRole('button', { name: 'More relaxed' })
+        );
+        fireEvent.click(
+          within(day1).getByRole('button', { name: 'Change morning' })
+        );
+
+        expect(
+          await within(day1).findByText('Yanaka Ginza')
+        ).toBeInTheDocument();
+        expect(postRefineTrip).toHaveBeenCalledWith(
+          expect.objectContaining({
+            itinerary: STRUCTURED,
+            dayId: 'd1',
+            period: 'morning',
+            request: 'More relaxed',
+            profile: expect.objectContaining({
+              destinations: ['Tokyo', 'Kyoto'],
+            }),
+          }),
+          expect.any(AbortSignal)
+        );
+        expect(
+          within(day1).getByRole('heading', { name: 'Slower start' })
+        ).toBeInTheDocument();
+        // the form closes once the day has changed
+        expect(
+          within(day1).queryByRole('form', { name: 'Change day 1 with AI' })
+        ).not.toBeInTheDocument();
+
+        fireEvent.click(
+          screen.getByRole('button', { name: 'Undo AI change to day 1' })
+        );
+        expect(
+          within(day1).queryByText('Yanaka Ginza')
+        ).not.toBeInTheDocument();
+        expect(
+          within(day1).getByRole('heading', { name: 'Old and new' })
+        ).toBeInTheDocument();
+      });
+
+      it('asks for a different suggestion for the whole day when left empty', async () => {
+        (postRefineTrip as Mock).mockResolvedValue(STRUCTURED.days[0]);
+        const day1 = openRefineForm();
+
+        fireEvent.click(
+          within(day1).getByRole('button', { name: 'Change day' })
+        );
+
+        await waitFor(() =>
+          expect(postRefineTrip).toHaveBeenCalledWith(
+            expect.objectContaining({ period: undefined, request: undefined }),
+            expect.any(AbortSignal)
+          )
+        );
+      });
+
+      it('keeps the form open with the error when it fails', async () => {
+        (postRefineTrip as Mock).mockRejectedValue(new Error('boom'));
+        const day1 = openRefineForm();
+
+        fireEvent.change(
+          within(day1).getByRole('textbox', { name: 'What would you like?' }),
+          { target: { value: 'Indoor places' } }
+        );
+        fireEvent.click(
+          within(day1).getByRole('button', { name: 'Change day' })
+        );
+
+        expect(
+          await within(day1).findByText(
+            'Couldn’t change this day. Please try again.'
+          )
+        ).toBeInTheDocument();
+        expect(
+          within(day1).getByRole('textbox', { name: 'What would you like?' })
+        ).toHaveValue('Indoor places');
+        expect(day1).toHaveTextContent('Senso-ji Temple');
+      });
     });
 
     describe('opened from the saved list', () => {

@@ -162,3 +162,9 @@ export const moveItemToPeriod = (
       withItemIn(day, withoutItem(day.slots, itemId), period, item)
     );
   });
+
+/** puts a reworked day in place of the day with the same id */
+export const replaceDay = (
+  itinerary: TripItinerary,
+  day: TripDay
+): TripItinerary => updateDay(itinerary, day.id, () => day);

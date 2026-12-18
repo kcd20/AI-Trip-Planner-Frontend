@@ -6,6 +6,7 @@ import {
   moveItem,
   moveItemToPeriod,
   removeItem,
+  replaceDay,
   updateItem,
 } from './editItinerary';
 
@@ -143,5 +144,13 @@ describe('editItinerary', () => {
         { id: 's2', period: 'evening', area: '', items: [item('e')] },
       ])
     ).toEqual(['morning']);
+  });
+
+  it('replaces a day by its id and leaves the others alone', () => {
+    const newDay = { ...ITINERARY.days[0], title: 'New plan', slots: [] };
+    const result = replaceDay(ITINERARY, newDay);
+    expect(result.days[0]).toBe(newDay);
+    expect(result.days.slice(1)).toEqual(ITINERARY.days.slice(1));
+    expect(ITINERARY.days[0].title).toBe('Day one');
   });
 });

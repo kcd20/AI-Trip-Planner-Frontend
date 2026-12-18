@@ -29,7 +29,8 @@ import useItineraryEditor from '../../hooks/useItineraryEditor/useItineraryEdito
 import useTripDetailsComponentLogic from '../../hooks/useTripDetailsComponentLogic/useTripDetailsComponentLogic';
 import { itineraryAtom, tripDetailsAtom } from '../../store/atoms';
 import TravelFormInterface from '../../types/TravelFormInterface';
-import { TripItinerary } from '../../types/TripItinerary';
+import { TripItinerary, TripProfile } from '../../types/TripItinerary';
+import buildTripProfile from '../../utils/buildTripProfile/buildTripProfile';
 import { describeTripStyle } from '../../utils/describeTripAnswers/describeTripAnswers';
 import itineraryToMarkdown from '../../utils/itineraryToMarkdown/itineraryToMarkdown';
 import splitItinerary, {
@@ -116,7 +117,8 @@ const getMarkdownNavItems = ({
 const StructuredItinerary: FC<{
   itinerary: TripItinerary;
   isEditing: boolean;
-}> = ({ itinerary: { overview, days, tips }, isEditing }) => (
+  getProfile: () => TripProfile;
+}> = ({ itinerary: { overview, days, tips }, isEditing, getProfile }) => (
   <>
     {overview && (
       <Typography
@@ -140,7 +142,13 @@ const StructuredItinerary: FC<{
         place={prefecture}
         title={title}
       >
-        <DaySlotsComponent dayId={id} isEditing={isEditing} slots={slots} />
+        <DaySlotsComponent
+          dayId={id}
+          dayNumber={dayNumber}
+          getProfile={getProfile}
+          isEditing={isEditing}
+          slots={slots}
+        />
       </DayCardComponent>
     ))}
     {tips.length > 0 && (
@@ -522,13 +530,18 @@ const TripDetailsComponent: FC<TripDetailsComponentProps> = ({
 
         {itinerary && isEditing && (
           <Alert severity="info">
-            Change, move or remove any place, or add your own. Your changes are
-            used when you save or download the trip.
+            Change, move or remove any place, add your own, or ask the AI to
+            rework a day. Your changes are used when you save or download the
+            trip.
           </Alert>
         )}
 
         {hasSections && itinerary && (
-          <StructuredItinerary isEditing={isEditing} itinerary={itinerary} />
+          <StructuredItinerary
+            getProfile={() => buildTripProfile(getMainFormValues())}
+            isEditing={isEditing}
+            itinerary={itinerary}
+          />
         )}
         {hasSections && markdownSections && (
           <MarkdownItinerary sections={markdownSections} />

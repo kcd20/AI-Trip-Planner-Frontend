@@ -1,4 +1,5 @@
 import AddIcon from '@mui/icons-material/Add';
+import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import NightsStayOutlinedIcon from '@mui/icons-material/NightsStayOutlined';
@@ -19,7 +20,14 @@ import { FC, Fragment, useState } from 'react';
 
 import { COLORS } from '../../config/theme';
 import useItineraryEditor from '../../hooks/useItineraryEditor/useItineraryEditor';
-import { SlotPeriod, TripItem, TripSlot } from '../../types/TripItinerary';
+import useRefineDay from '../../hooks/useRefineDay/useRefineDay';
+import useSnackbar from '../../hooks/useSnackbar/useSnackbar';
+import {
+  SlotPeriod,
+  TripItem,
+  TripProfile,
+  TripSlot,
+} from '../../types/TripItinerary';
 import {
   addItem,
   getFullPeriods,
@@ -31,6 +39,7 @@ import {
   updateItem,
 } from '../../utils/editItinerary/editItinerary';
 import { PERIOD_LABELS } from '../../utils/itineraryToMarkdown/itineraryToMarkdown';
+import DayRefineFormComponent from '../DayRefineFormComponent/DayRefineFormComponent';
 import ItineraryItemFormComponent from '../ItineraryItemFormComponent/ItineraryItemFormComponent';
 
 const PERIOD_ICONS: Record<SlotPeriod, typeof SvgIcon> = {
@@ -225,19 +234,51 @@ const ItemRow: FC<ItemRowProps> = ({
 
 interface DaySlotsComponentProps {
   dayId: string;
+  dayNumber?: number;
   slots: TripSlot[];
   /** shows the controls for changing places */
   isEditing?: boolean;
+  /** the trip's answers, for asking the AI to change the day */
+  getProfile?: () => TripProfile;
 }
 
 /** a day's morning, afternoon and evening, whichever it has */
 const DaySlotsComponent: FC<DaySlotsComponentProps> = ({
   dayId,
+  dayNumber = 1,
   slots,
   isEditing = false,
+  getProfile,
 }) => {
   const { edit } = useItineraryEditor();
-  const [isAdding, setIsAdding] = useState(false);
+  const { openSnackbar } = useSnackbar();
+  // one form at a time under the day: add a place, or ask the AI
+  const [openForm, setOpenForm] = useState<'add' | 'refine' | null>(null);
+  const isAdding = openForm === 'add';
+  const setIsAdding = (adding: boolean) => setOpenForm(adding ? 'add' : null);
+  const { refineDay, cancel, isRefining, error, clearError } = useRefineDay(
+    getProfile ?? (() => ({}) as TripProfile)
+  );
+
+  const closeRefine = () => {
+    if (isRefining) {
+      cancel();
+      return;
+    }
+    clearError();
+    setOpenForm(null);
+  };
+
+  const onRefine = async (period: SlotPeriod | undefined, request: string) => {
+    const changed = await refineDay({ dayId, dayNumber, period, request });
+    if (changed) {
+      setOpenForm(null);
+      openSnackbar({
+        severity: 'success',
+        description: `Day ${dayNumber} changed. Use Undo to go back.`,
+      });
+    }
+  };
   const fullPeriods = getFullPeriods(slots);
   const openPeriods = PERIOD_ORDER.filter(
     (period) => !fullPeriods.includes(period)
@@ -246,58 +287,70 @@ const DaySlotsComponent: FC<DaySlotsComponentProps> = ({
 
   return (
     <Box sx={{ display: 'grid', gap: { xs: 2, md: 2.5 } }}>
-      {slots.map(({ id, period, area, items }, index) => {
-        const Icon = PERIOD_ICONS[period];
-        return (
-          <Fragment key={id}>
-            {index > 0 && <Divider sx={{ borderColor: COLORS.innerRule }} />}
-            <Box component="section" sx={{ display: 'grid', gap: 1.25 }}>
-              <Typography
-                component="h3"
-                sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}
-                variant="subtitle1"
-              >
-                <Icon
-                  aria-hidden="true"
-                  sx={{ color: 'secondary.dark', fontSize: 22 }}
-                />
-                {PERIOD_LABELS[period]}
-                {area && (
-                  <Box
-                    component="span"
-                    sx={{ fontWeight: 500, color: 'text.secondary' }}
-                  >
-                    · {area}
-                  </Box>
-                )}
-              </Typography>
-              <Box
-                component="ul"
-                sx={{
-                  m: 0,
-                  pl: 2.75,
-                  display: 'grid',
-                  gap: 1,
-                  maxWidth: isEditing ? 'none' : '68ch',
-                }}
-              >
-                {items.map((item, itemIndex) => (
-                  <ItemRow
-                    key={item.id}
-                    dayId={dayId}
-                    fullPeriods={fullPeriods}
-                    isEditing={isEditing}
-                    isFirst={itemIndex === 0}
-                    isLast={itemIndex === items.length - 1}
-                    item={item}
-                    period={period}
+      {/* the day can't be changed by hand while the AI reworks it */}
+      <Box
+        aria-busy={isRefining}
+        inert={isRefining || undefined}
+        sx={{
+          display: 'grid',
+          gap: { xs: 2, md: 2.5 },
+          opacity: isRefining ? 0.45 : 1,
+          transition: 'opacity .2s',
+        }}
+      >
+        {slots.map(({ id, period, area, items }, index) => {
+          const Icon = PERIOD_ICONS[period];
+          return (
+            <Fragment key={id}>
+              {index > 0 && <Divider sx={{ borderColor: COLORS.innerRule }} />}
+              <Box component="section" sx={{ display: 'grid', gap: 1.25 }}>
+                <Typography
+                  component="h3"
+                  sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}
+                  variant="subtitle1"
+                >
+                  <Icon
+                    aria-hidden="true"
+                    sx={{ color: 'secondary.dark', fontSize: 22 }}
                   />
-                ))}
+                  {PERIOD_LABELS[period]}
+                  {area && (
+                    <Box
+                      component="span"
+                      sx={{ fontWeight: 500, color: 'text.secondary' }}
+                    >
+                      · {area}
+                    </Box>
+                  )}
+                </Typography>
+                <Box
+                  component="ul"
+                  sx={{
+                    m: 0,
+                    pl: 2.75,
+                    display: 'grid',
+                    gap: 1,
+                    maxWidth: isEditing ? 'none' : '68ch',
+                  }}
+                >
+                  {items.map((item, itemIndex) => (
+                    <ItemRow
+                      key={item.id}
+                      dayId={dayId}
+                      fullPeriods={fullPeriods}
+                      isEditing={isEditing}
+                      isFirst={itemIndex === 0}
+                      isLast={itemIndex === items.length - 1}
+                      item={item}
+                      period={period}
+                    />
+                  ))}
+                </Box>
               </Box>
-            </Box>
-          </Fragment>
-        );
-      })}
+            </Fragment>
+          );
+        })}
+      </Box>
 
       {isEditing && !slots.length && !isAdding && (
         <Typography color="text.secondary">
@@ -312,8 +365,19 @@ const DaySlotsComponent: FC<DaySlotsComponentProps> = ({
         </Typography>
       )}
 
+      {isEditing && openForm === 'refine' && (
+        <DayRefineFormComponent
+          dayNumber={dayNumber}
+          error={error}
+          isRefining={isRefining}
+          slots={slots}
+          onCancel={closeRefine}
+          onSubmit={onRefine}
+        />
+      )}
+
       {isEditing &&
-        !!openPeriods.length &&
+        openForm !== 'refine' &&
         (isAdding ? (
           <ItineraryItemFormComponent
             fullPeriods={fullPeriods}
@@ -333,15 +397,28 @@ const DaySlotsComponent: FC<DaySlotsComponentProps> = ({
             }}
           />
         ) : (
-          <Button
-            size="small"
-            startIcon={<AddIcon />}
-            sx={{ justifySelf: 'start' }}
-            variant="text"
-            onClick={() => setIsAdding(true)}
-          >
-            Add a place
-          </Button>
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+            {!!openPeriods.length && (
+              <Button
+                size="small"
+                startIcon={<AddIcon />}
+                variant="text"
+                onClick={() => setIsAdding(true)}
+              >
+                Add a place
+              </Button>
+            )}
+            {getProfile && (
+              <Button
+                size="small"
+                startIcon={<AutoAwesomeOutlinedIcon />}
+                variant="text"
+                onClick={() => setOpenForm('refine')}
+              >
+                Change with AI
+              </Button>
+            )}
+          </Box>
         ))}
     </Box>
   );
