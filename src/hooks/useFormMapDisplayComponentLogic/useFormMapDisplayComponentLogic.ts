@@ -6,6 +6,8 @@ import { useLocation } from 'react-router-dom';
 
 import getTrip from '../../api/getTrip';
 import postGenerateTrip from '../../api/postGenerateTrip';
+import { REVIEW_STEP_INDEX } from '../../config/wizard/steps';
+import { TRAVEL_FORM_DEFAULT_VALUES } from '../../constants';
 import {
   disableActionsAtom,
   disableFormAtom,
@@ -13,9 +15,13 @@ import {
   modalPropsAtom,
   openModalAtom,
   tripDetailsAtom,
+  wizardMaxStepAtom,
+  wizardStepAtom,
 } from '../../store/atoms';
 import TravelFormInterface from '../../types/TravelFormInterface';
-import buildTripProfile from '../../utils/buildTripProfile/buildTripProfile';
+import buildTripProfile, {
+  profileToFormValues,
+} from '../../utils/buildTripProfile/buildTripProfile';
 import getGenerateTripErrorMessage from '../../utils/getGenerateTripErrorMessage/getGenerateTripErrorMessage';
 import { parseTripTime } from '../../utils/tripTime/tripTime';
 import useSnackbar from '../useSnackbar/useSnackbar';
@@ -49,6 +55,8 @@ const useFormMapDisplayComponentLogic = ({
   const setDisableForm = useSetAtom(disableFormAtom);
   const setTripDetails = useSetAtom(tripDetailsAtom);
   const setItinerary = useSetAtom(itineraryAtom);
+  const setWizardStep = useSetAtom(wizardStepAtom);
+  const setWizardMaxStep = useSetAtom(wizardMaxStepAtom);
 
   const abortControllerRef = useRef<AbortController | null>(null);
 
@@ -92,6 +100,8 @@ const useFormMapDisplayComponentLogic = ({
         setItinerary(null);
         setTripDetails('');
         setDisableForm(false);
+        // back to the review step, answers intact
+        setWizardStep(REVIEW_STEP_INDEX);
         window.scrollTo({ top: 0, behavior: 'smooth' });
         setOpenModal(false);
       },
@@ -115,14 +125,23 @@ const useFormMapDisplayComponentLogic = ({
         setItinerary(data.itinerary ?? null);
         setTripDetails(data.itinerary ? '' : (data.tripDetails ?? ''));
 
-        resetMainForm({
-          destinations: data.destinations,
-          lengthOfTrip: data.lengthOfTrip,
-          arrivalAirport: data.arrivalAirport,
-          departureAirport: data.departureAirport,
-          timeOfArrival: parseTripTime(data.timeOfArrival),
-          timeOfDeparture: parseTripTime(data.timeOfDeparture),
-        });
+        resetMainForm(
+          data.profile
+            ? profileToFormValues(data.profile)
+            : {
+                ...TRAVEL_FORM_DEFAULT_VALUES,
+                destinations: data.destinations,
+                lengthOfTrip: data.lengthOfTrip,
+                arrivalAirport: data.arrivalAirport ?? '',
+                departureAirport: data.departureAirport ?? '',
+                timeOfArrival: parseTripTime(data.timeOfArrival),
+                timeOfDeparture: parseTripTime(data.timeOfDeparture),
+                // trips saved before the wizard didn't ask
+                travelMonth: 'unsure',
+              }
+        );
+        setWizardStep(REVIEW_STEP_INDEX);
+        setWizardMaxStep(REVIEW_STEP_INDEX);
 
         resetTripDetails({
           tripDetails: data.itinerary ? undefined : data.tripDetails,
@@ -142,6 +161,8 @@ const useFormMapDisplayComponentLogic = ({
     setDisableForm,
     setItinerary,
     setTripDetails,
+    setWizardMaxStep,
+    setWizardStep,
     state,
   ]);
 

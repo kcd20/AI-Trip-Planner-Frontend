@@ -1,7 +1,4 @@
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
-import Card from '@mui/material/Card';
-import { Dayjs } from 'dayjs';
 import { useAtomValue } from 'jotai';
 import { FC } from 'react';
 import {
@@ -15,11 +12,13 @@ import { CONTENT_MAX_WIDTH } from '../../config/theme';
 import useFormMapDisplayComponentLogic from '../../hooks/useFormMapDisplayComponentLogic/useFormMapDisplayComponentLogic';
 import { disableActionsAtom, hasTripAtom } from '../../store/atoms';
 import TravelFormInterface from '../../types/TravelFormInterface';
+import { describeTripStyle } from '../../utils/describeTripAnswers/describeTripAnswers';
 import { formatTripTime } from '../../utils/tripTime/tripTime';
-import FormComponent from '../FormComponent/FormComponent';
 import GeneratingTripComponent from '../GeneratingTripComponent/GeneratingTripComponent';
 import MapCardComponent from '../MapCardComponent/MapCardComponent';
 import TripSummaryComponent from '../TripSummaryComponent/TripSummaryComponent';
+import WizardComponent from '../WizardComponent/WizardComponent';
+import WizardStepperComponent from '../WizardComponent/WizardStepperComponent';
 
 interface FormMapDisplayComponentProps {
   getMainFormValues: UseFormGetValues<TravelFormInterface>;
@@ -38,30 +37,8 @@ const FormMapDisplayComponent: FC<FormMapDisplayComponentProps> = ({
 }) => {
   const isGenerating = useAtomValue(disableActionsAtom);
   const hasTrip = useAtomValue(hasTripAtom);
-  const [
-    destinations = [],
-    lengthOfTrip = '',
-    arrivalAirport,
-    departureAirport,
-    timeOfArrival,
-    timeOfDeparture,
-  ]: [
-    string[] | undefined,
-    string | undefined,
-    string | undefined,
-    string | undefined,
-    Dayjs | undefined,
-    Dayjs | undefined,
-  ] = useWatch({
-    name: [
-      'destinations',
-      'lengthOfTrip',
-      'arrivalAirport',
-      'departureAirport',
-      'timeOfArrival',
-      'timeOfDeparture',
-    ],
-  });
+  const answers = useWatch<TravelFormInterface>() as TravelFormInterface;
+  const destinations = answers.destinations ?? [];
 
   const { onClickEdit, onClickGenerateTrip, onClickCancel } =
     useFormMapDisplayComponentLogic({
@@ -70,8 +47,8 @@ const FormMapDisplayComponent: FC<FormMapDisplayComponentProps> = ({
       resetTripDetails,
     });
 
-  // once submitted, the form is swapped for a summary; it stays mounted
-  // (hidden) because the form unregisters fields that unmount
+  // once submitted, the wizard is swapped for a summary; it stays mounted
+  // (hidden) so it comes back on the same step
   const showForm = !isGenerating && !hasTrip;
 
   return (
@@ -88,50 +65,38 @@ const FormMapDisplayComponent: FC<FormMapDisplayComponentProps> = ({
     >
       <Box
         sx={{
-          display: showForm ? 'flex' : 'none',
-          flexWrap: 'wrap',
-          alignItems: 'flex-start',
-          gap: 5,
+          display: showForm ? 'grid' : 'none',
+          gridTemplateColumns: 'minmax(0, 1fr)',
+          gap: 3,
         }}
       >
-        <Card
-          noValidate
-          aria-label="Trip details"
-          component="form"
+        <WizardStepperComponent />
+        <Box
           sx={{
-            flex: '1 1 400px',
-            maxWidth: { md: 440 },
-            minWidth: 0,
-            p: { xs: '20px 16px', md: 3.5 },
-            display: 'grid',
-            gap: 3,
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'flex-start',
+            gap: 5,
           }}
-          onSubmit={handleSubmit(onClickGenerateTrip)}
         >
-          <FormComponent />
-          <Button
-            fullWidth
-            color="secondary"
-            disabled={isGenerating}
-            size="large"
-            type="submit"
-            variant="contained"
-          >
-            Generate trip
-          </Button>
-        </Card>
-        <MapCardComponent />
+          <WizardComponent
+            handleSubmit={handleSubmit}
+            onGenerate={onClickGenerateTrip}
+          />
+          <MapCardComponent />
+        </Box>
       </Box>
 
       {!showForm && (
         <TripSummaryComponent
-          arrivalAirport={arrivalAirport}
-          departureAirport={departureAirport}
+          arrivalAirport={answers.arrivalAirport}
+          departureAirport={answers.departureAirport}
           destinations={destinations}
           editDisabled={isGenerating}
-          lengthOfTrip={lengthOfTrip}
-          timeOfArrival={formatTripTime(timeOfArrival)}
-          timeOfDeparture={formatTripTime(timeOfDeparture)}
+          lengthOfTrip={answers.lengthOfTrip ?? ''}
+          style={describeTripStyle(answers)}
+          timeOfArrival={formatTripTime(answers.timeOfArrival)}
+          timeOfDeparture={formatTripTime(answers.timeOfDeparture)}
           onEdit={onClickEdit}
         />
       )}

@@ -16,6 +16,8 @@ interface TripSummaryComponentProps {
   departureAirport?: string;
   timeOfArrival?: string;
   timeOfDeparture?: string;
+  /** e.g. ["Mid April", "Family with kids", "Food, Onsen"] */
+  style?: string[];
   /** locked while the trip is generating */
   editDisabled: boolean;
   onEdit: () => void;
@@ -40,6 +42,7 @@ const TripSummaryComponent: FC<TripSummaryComponentProps> = ({
   departureAirport,
   timeOfArrival,
   timeOfDeparture,
+  style = [],
   editDisabled,
   onEdit,
 }) => {
@@ -120,6 +123,11 @@ const TripSummaryComponent: FC<TripSummaryComponentProps> = ({
             </Typography>
           ))}
         </Box>
+        {style.length > 0 && (
+          <Typography color="text.secondary" variant="body2">
+            {style.join(' · ')}
+          </Typography>
+        )}
       </Box>
 
       {/* mobile */}
@@ -135,7 +143,7 @@ const TripSummaryComponent: FC<TripSummaryComponentProps> = ({
           {destinations.join(' · ')}
         </Typography>
         <Typography color="text.secondary" variant="caption">
-          {[days, compactRoute].filter(Boolean).join(' · ')}
+          {[days, style[0], compactRoute].filter(Boolean).join(' · ')}
         </Typography>
       </Box>
 
@@ -163,7 +171,7 @@ const TripSummaryComponent: FC<TripSummaryComponentProps> = ({
             sx={{ display: { xs: 'none', md: 'block' } }}
             variant="caption"
           >
-            Goes back to the form and discards this itinerary
+            Goes back to your answers and discards this itinerary
           </Typography>
         )}
       </Box>

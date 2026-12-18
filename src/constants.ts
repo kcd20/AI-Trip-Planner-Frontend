@@ -1,4 +1,5 @@
 import { OptionsGroupType } from './types/OptionsGroupType';
+import TravelFormInterface from './types/TravelFormInterface';
 
 export const PREFECTURES = [
   'Tokyo', // Capital, most populous, economic hub
@@ -77,11 +78,30 @@ export const AIRPORTS: OptionsGroupType = [
   },
 ];
 
-export const TRAVEL_FORM_DEFAULT_VALUES = {
+export const TRAVEL_FORM_DEFAULT_VALUES: TravelFormInterface = {
   destinations: [],
   lengthOfTrip: '',
   arrivalAirport: '',
   departureAirport: '',
+  timeOfArrival: undefined,
+  timeOfDeparture: undefined,
+  travelMonth: '',
+  monthPart: '',
+  cherryBlossom: '',
+  autumnLeaves: '',
+  groupType: '',
+  groupSize: '',
+  kidsAges: [],
+  limitWalking: '',
+  interests: [],
+  otherInterest: '',
+  pace: '',
+  diet: '',
+  allergies: '',
+  disney: '',
+  usj: '',
+  transport: '',
+  railPass: '',
 };
 
 export const LOGIN_FORM_DEFAULT_VALUES = {

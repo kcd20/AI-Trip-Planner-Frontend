@@ -9,8 +9,19 @@ test('Trip details are generated with the form details provided', async ({
   await page.getByRole('option', { name: 'Tokyo' }).click();
   await page.getByRole('combobox', { name: 'Prefectures' }).click();
   await page.getByRole('option', { name: 'Osaka' }).click();
-  await page.getByRole('textbox', { name: 'Trip length' }).click();
+  await page.getByRole('button', { name: 'Next' }).click();
+
+  // When
+  await page.getByRole('button', { name: 'Not sure yet' }).click();
   await page.getByRole('textbox', { name: 'Trip length' }).fill('4');
+  await page.getByRole('button', { name: 'Next' }).click();
+
+  // Who, Interests, Getting around
+  await page.getByRole('button', { name: 'Skip' }).click();
+  await page.getByRole('button', { name: 'Skip' }).click();
+  await page.getByRole('button', { name: 'Skip' }).click();
+
+  // Flights
   await page.getByLabel('Arrival airport').selectOption('Haneda Airport (HND)');
   await page
     .getByLabel('Departure airport')
@@ -36,6 +47,9 @@ test('Trip details are generated with the form details provided', async ({
   await page.getByRole('option', { name: 'PM' }).click();
   await page.getByRole('button', { name: 'OK', exact: true }).click();
 
+  await page.getByRole('button', { name: 'Next' }).click();
+
+  // Review
   await page.getByRole('button', { name: 'Generate trip' }).click();
   await page.waitForResponse(
     'https://ai-trip-planner-backend-z72w.onrender.com/generate'

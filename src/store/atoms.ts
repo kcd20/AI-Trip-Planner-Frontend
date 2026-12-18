@@ -1,5 +1,6 @@
 import { AlertColor } from '@mui/material';
 import { atom } from 'jotai';
+import { atomWithStorage } from 'jotai/utils';
 
 import { TripItinerary } from '../types/TripItinerary';
 
@@ -40,4 +41,17 @@ export const tripDetailsAtom = atom('');
 /** true once there's an itinerary of either kind to show */
 export const hasTripAtom = atom(
   (get) => get(itineraryAtom) !== null || get(tripDetailsAtom) !== ''
+);
+
+// Trip wizard
+/** the step on screen; kept across reloads with the draft answers */
+export const wizardStepAtom = atomWithStorage('tripWizardStep', 0, undefined, {
+  getOnInit: true,
+});
+/** the furthest step reached, so the stepper can jump back to it */
+export const wizardMaxStepAtom = atomWithStorage(
+  'tripWizardMaxStep',
+  0,
+  undefined,
+  { getOnInit: true }
 );

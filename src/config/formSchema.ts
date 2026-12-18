@@ -32,6 +32,44 @@ export const travelFormSchema = z.object({
 
   // timeOfDeparture
   timeOfDeparture: zodDay.optional(),
+
+  // wizard: when
+  travelMonth: z
+    .string()
+    .optional()
+    .refine((val) => !!val, 'Pick a month, or Not sure yet.'),
+  monthPart: z.string().optional(),
+  cherryBlossom: z.string().optional(),
+  autumnLeaves: z.string().optional(),
+
+  // wizard: who
+  groupType: z.string().optional(),
+  groupSize: z
+    .string()
+    .optional()
+    .refine(
+      (val) => !val || (Number.isInteger(Number(val)) && Number(val) > 0),
+      'Please enter a whole number.'
+    )
+    .refine((val) => !val || Number(val) <= 50, 'Please enter 50 or fewer.'),
+  kidsAges: z.array(z.string()).optional(),
+  limitWalking: z.string().optional(),
+
+  // wizard: interests & pace
+  interests: z.array(z.string()).max(3, 'Pick up to 3.').optional(),
+  otherInterest: z
+    .string()
+    .max(100, 'Keep it under 100 characters.')
+    .optional(),
+  pace: z.string().optional(),
+  diet: z.string().optional(),
+  allergies: z.string().max(200, 'Keep it under 200 characters.').optional(),
+  disney: z.string().optional(),
+  usj: z.string().optional(),
+
+  // wizard: getting around
+  transport: z.string().optional(),
+  railPass: z.string().optional(),
 });
 
 export type TravelForm = z.infer<typeof travelFormSchema>;

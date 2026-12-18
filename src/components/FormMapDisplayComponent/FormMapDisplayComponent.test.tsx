@@ -42,8 +42,12 @@ vi.mock('@clerk/clerk-react', async (importOriginal) => {
   };
 });
 
-vi.mock('../FormComponent/FormComponent', () => ({
-  default: vi.fn(() => <div>FormComponent</div>),
+vi.mock('../WizardComponent/WizardComponent', () => ({
+  default: vi.fn(() => <div>WizardComponent</div>),
+}));
+
+vi.mock('../WizardComponent/WizardStepperComponent', () => ({
+  default: vi.fn(() => <div>WizardStepperComponent</div>),
 }));
 
 vi.mock('../MapCardComponent/MapCardComponent', () => ({
@@ -59,14 +63,12 @@ describe('FormMapDisplayComponent', () => {
     cleanup();
   });
 
-  it('renders the form and the map before a trip is generated', () => {
+  it('renders the wizard and the map before a trip is generated', () => {
     renderComponent();
 
-    expect(screen.getByText('FormComponent')).toBeVisible();
+    expect(screen.getByText('WizardStepperComponent')).toBeVisible();
+    expect(screen.getByText('WizardComponent')).toBeVisible();
     expect(screen.getByText('MapCardComponent')).toBeVisible();
-    expect(
-      screen.getByRole('button', { name: 'Generate trip' })
-    ).toBeInTheDocument();
     expect(
       screen.queryByTestId('TripSummaryComponent')
     ).not.toBeInTheDocument();
@@ -75,13 +77,13 @@ describe('FormMapDisplayComponent', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('swaps the form for a summary once the trip is generated', () => {
+  it('swaps the wizard for a summary once the trip is generated', () => {
     const store = createStore();
     store.set(tripDetailsAtom, '## Day 1');
     renderComponent(store);
 
-    // still mounted, so the form keeps its values
-    expect(screen.getByText('FormComponent')).not.toBeVisible();
+    // still mounted, so it comes back on the same step
+    expect(screen.getByText('WizardComponent')).not.toBeVisible();
     expect(screen.getByTestId('TripSummaryComponent')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Edit details' })).toBeEnabled();
   });
