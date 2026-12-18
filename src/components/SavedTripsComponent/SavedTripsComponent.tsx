@@ -27,8 +27,9 @@ import useSavedTripsComponentLogic from '../../hooks/useSavedTripsComponentLogic
 import useSavedTripsQuery from '../../hooks/useSavedTripsQuery/useSavedTripsQuery';
 import useSavePendingTrip from '../../hooks/useSavePendingTrip/useSavePendingTrip';
 import SavedTripsInterface from '../../types/SavedTripsInterface';
+import { profileToFormValues } from '../../utils/buildTripProfile/buildTripProfile';
+import { describeTripStyle } from '../../utils/describeTripAnswers/describeTripAnswers';
 import getAirportCode from '../../utils/getAirportCode/getAirportCode';
-import itineraryToMarkdown from '../../utils/itineraryToMarkdown/itineraryToMarkdown';
 
 const formatCreated = (createdOn: string) =>
   dayjs(Number(createdOn)).format('D MMM YYYY');
@@ -146,9 +147,11 @@ const SavedTripsComponent: FC = () => {
         departureAirport: trip.departureAirport,
         timeOfArrival: trip.timeOfArrival,
         timeOfDeparture: trip.timeOfDeparture,
-        tripDetails: itinerary
-          ? itineraryToMarkdown(itinerary)
-          : (tripDetails ?? ''),
+        itinerary,
+        tripDetails: itinerary ? undefined : (tripDetails ?? ''),
+        style: trip.profile
+          ? describeTripStyle(profileToFormValues(trip.profile))
+          : [],
       },
       getTripPdfFileName(
         trip.destinations,

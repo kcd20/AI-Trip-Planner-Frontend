@@ -21,6 +21,7 @@ import useTripDetailsComponentLogic from '../../hooks/useTripDetailsComponentLog
 import { itineraryAtom, tripDetailsAtom } from '../../store/atoms';
 import TravelFormInterface from '../../types/TravelFormInterface';
 import { TripItinerary } from '../../types/TripItinerary';
+import { describeTripStyle } from '../../utils/describeTripAnswers/describeTripAnswers';
 import itineraryToMarkdown from '../../utils/itineraryToMarkdown/itineraryToMarkdown';
 import splitItinerary, {
   SplitItinerary,
@@ -236,7 +237,9 @@ const TripDetailsComponent: FC<TripDetailsComponentProps> = ({
         departureAirport: values.departureAirport || undefined,
         timeOfArrival: formatTripTime(values.timeOfArrival),
         timeOfDeparture: formatTripTime(values.timeOfDeparture),
-        tripDetails: itineraryText,
+        itinerary,
+        tripDetails: itinerary ? undefined : itineraryText,
+        style: describeTripStyle(values),
       },
       getTripPdfFileName(values.destinations)
     );

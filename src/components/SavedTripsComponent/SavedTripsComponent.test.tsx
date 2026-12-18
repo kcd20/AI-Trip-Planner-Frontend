@@ -160,6 +160,12 @@ describe('SavedTripsComponent', () => {
         {
           ...SAVED_TRIPS.data[1],
           tripDetails: undefined,
+          profile: {
+            destinations: ['Hokkaido'],
+            lengthOfTrip: 1,
+            travelMonth: 2,
+            groupType: 'couple',
+          },
           itinerary: {
             overview: 'Snow and seafood.',
             days: [],
@@ -176,8 +182,9 @@ describe('SavedTripsComponent', () => {
 
     expect(mockDownloadTripPdf).toHaveBeenCalledWith(
       expect.objectContaining({
-        tripDetails:
-          'Snow and seafood.\n\n### Travel tips\n- **Dress:** Bring a jacket.',
+        itinerary: expect.objectContaining({ overview: 'Snow and seafood.' }),
+        tripDetails: undefined,
+        style: ['February', 'Couple'],
       }),
       expect.any(String)
     );

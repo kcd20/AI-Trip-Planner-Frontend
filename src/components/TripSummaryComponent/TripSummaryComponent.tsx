@@ -3,7 +3,9 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import Chip from '@mui/material/Chip';
+import { useTheme } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import { FC } from 'react';
 
 import getAirportCode from '../../utils/getAirportCode/getAirportCode';
@@ -58,6 +60,22 @@ const TripSummaryComponent: FC<TripSummaryComponentProps> = ({
       ? `${arrivalCode ?? '—'} → ${departureCode ?? '—'}`
       : null;
 
+  const theme = useTheme();
+  const isDesktop = useMediaQuery(theme.breakpoints.up('md'));
+  // one button, placed by layout: on the header line on desktop, at the
+  // end of the row on mobile
+  const editButton = (
+    <Button
+      disabled={editDisabled}
+      size="small"
+      startIcon={<EditIcon />}
+      variant="outlined"
+      onClick={onEdit}
+    >
+      Edit details
+    </Button>
+  );
+
   return (
     <Card
       aria-label={
@@ -94,9 +112,20 @@ const TripSummaryComponent: FC<TripSummaryComponentProps> = ({
           gap: 1.25,
         }}
       >
-        <Typography color="text.secondary" variant="overline">
-          Your trip
-        </Typography>
+        {/* the edit button sits on the header line, next to what it edits */}
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 2,
+          }}
+        >
+          <Typography color="text.secondary" variant="overline">
+            Your trip
+          </Typography>
+          {isDesktop && editButton}
+        </Box>
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
           {destinations.map((destination) => (
             <Chip key={destination} color="primary" label={destination} />
@@ -147,34 +176,7 @@ const TripSummaryComponent: FC<TripSummaryComponentProps> = ({
         </Typography>
       </Box>
 
-      <Box
-        sx={{
-          flex: 'none',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'flex-end',
-          gap: 0.75,
-        }}
-      >
-        <Button
-          disabled={editDisabled}
-          size="small"
-          startIcon={<EditIcon />}
-          variant="outlined"
-          onClick={onEdit}
-        >
-          Edit details
-        </Button>
-        {!editDisabled && (
-          <Typography
-            color="text.secondary"
-            sx={{ display: { xs: 'none', md: 'block' } }}
-            variant="caption"
-          >
-            Goes back to your answers and discards this itinerary
-          </Typography>
-        )}
-      </Box>
+      {!isDesktop && <Box sx={{ flex: 'none' }}>{editButton}</Box>}
     </Card>
   );
 };

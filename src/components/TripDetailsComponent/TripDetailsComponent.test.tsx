@@ -355,9 +355,8 @@ describe('TripDetailsComponent', () => {
 
       expect(mockDownloadTripPdf).toHaveBeenCalledWith(
         expect.objectContaining({
-          tripDetails: expect.stringContaining(
-            '### Day 1: Tokyo – Old and new\n\n#### Afternoon · Asakusa'
-          ),
+          itinerary: STRUCTURED,
+          tripDetails: undefined,
         }),
         'Tokyo_Kyoto_itinerary.pdf'
       );
