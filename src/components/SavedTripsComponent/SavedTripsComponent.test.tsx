@@ -25,6 +25,10 @@ vi.mock('../../hooks/useSavedTripsQuery/useSavedTripsQuery', () => ({
   }),
 }));
 
+vi.mock('../../hooks/useSavePendingTrip/useSavePendingTrip', () => ({
+  default: () => ({ isSavingPendingTrip: false }),
+}));
+
 vi.mock('@clerk/clerk-react', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@clerk/clerk-react')>();
   return {

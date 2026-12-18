@@ -90,5 +90,8 @@ export const LOGIN_FORM_DEFAULT_VALUES = {
 };
 
 export const TIME_DISPLAY_FORMAT = 'hh:mm a';
+
+/** sessionStorage key for a trip waiting to be saved once the user logs in */
+export const PENDING_TRIP_STORAGE_KEY = 'savedTrip';
 export const DATE_TIME_DISPLAY_FORMAT = 'DD MMM YYYY, hh:mm a';
 export const DATE_DISPLAY_FORMAT = 'DD MMM YYYY';

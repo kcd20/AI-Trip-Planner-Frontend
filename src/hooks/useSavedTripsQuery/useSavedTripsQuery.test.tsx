@@ -4,7 +4,6 @@ import { renderHook, waitFor } from '@testing-library/react';
 import { beforeAll, afterEach, describe, it, expect, vi } from 'vitest';
 
 import getSavedTrips from '../../api/getSavedTrips';
-import postSaveTrip from '../../api/postSaveTrip';
 import useLoader from '../useLoader/useLoader';
 
 import useSavedTripsQuery from './useSavedTripsQuery';
@@ -14,10 +13,6 @@ vi.mock('@clerk/clerk-react', () => ({
 }));
 
 vi.mock('../../api/getSavedTrips', () => ({
-  default: vi.fn(),
-}));
-
-vi.mock('../../api/postSaveTrip', () => ({
   default: vi.fn(),
 }));
 
@@ -53,10 +48,9 @@ describe('useSavedTripsQuery', () => {
 
   afterEach(() => {
     vi.clearAllMocks();
-    sessionStorage.clear();
   });
 
-  it('should fetch saved trips successfully when no savedTrip in sessionStorage', async () => {
+  it('should fetch saved trips successfully', async () => {
     const mockSavedTrips = [{ id: '1', name: 'Trip 1' }];
     (getSavedTrips as any).mockResolvedValue(mockSavedTrips);
 
@@ -70,52 +64,17 @@ describe('useSavedTripsQuery', () => {
 
     expect(mockGetToken).toHaveBeenCalled();
     expect(getSavedTrips).toHaveBeenCalledWith('mock-token');
-    expect(postSaveTrip).not.toHaveBeenCalled();
     expect(result.current.data).toEqual(mockSavedTrips);
     expect(mockCloseLoader).toHaveBeenCalled();
   });
 
-  it('should post saved trip from sessionStorage if there is data and then fetch trips', async () => {
-    const savedTripData = {
-      destinations: ['Tokyo'],
-      lengthOfTrip: 5,
-      arrivalAirport: 'Narita International Airport (NRT)',
-      departureAirport: 'Narita International Airport (NRT)',
-      timeOfArrival: '2025-06-13T17:00:00.000Z',
-      timeOfDeparture: '2025-06-13T20:00:00.000Z',
-      tripDetails: 'Some details',
-    };
-    sessionStorage.setItem('savedTrip', JSON.stringify(savedTripData));
-
-    const mockSavedTripsAfterPost = [{ id: '2', name: 'Trip 2' }];
-    (postSaveTrip as any).mockResolvedValue(undefined);
-    (getSavedTrips as any).mockResolvedValue(mockSavedTripsAfterPost);
-
-    const { result } = renderHook(() => useSavedTripsQuery(), {
+  it('should not fetch while disabled', () => {
+    renderHook(() => useSavedTripsQuery({ enabled: false }), {
       wrapper: createWrapper(),
     });
 
-    expect(mockOpenLoader).toHaveBeenCalled();
-
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
-
-    expect(mockGetToken).toHaveBeenCalled();
-    expect(postSaveTrip).toHaveBeenCalledWith(
-      {
-        destinations: ['Tokyo'],
-        lengthOfTrip: 5,
-        arrivalAirport: 'Narita International Airport (NRT)',
-        departureAirport: 'Narita International Airport (NRT)',
-        timeOfArrival: '02:00 am',
-        timeOfDeparture: '05:00 am',
-        tripDetails: 'Some details',
-      },
-      'mock-token'
-    );
-    expect(sessionStorage.getItem('savedTrip')).toBeNull();
-    expect(getSavedTrips).toHaveBeenCalledWith('mock-token');
-    expect(result.current.data).toEqual(mockSavedTripsAfterPost);
-    expect(mockCloseLoader).toHaveBeenCalled();
+    expect(getSavedTrips).not.toHaveBeenCalled();
+    expect(mockOpenLoader).not.toHaveBeenCalled();
   });
 
   it('should handle error during fetching saved trips', async () => {
@@ -133,35 +92,6 @@ describe('useSavedTripsQuery', () => {
     expect(mockGetToken).toHaveBeenCalled();
     expect(getSavedTrips).toHaveBeenCalledWith('mock-token');
     expect(result.current.error).toEqual(new Error(errorMessage));
-    expect(mockCloseLoader).toHaveBeenCalled();
-  });
-
-  it('should handle error during posting saved trip', async () => {
-    const savedTripData = {
-      destinations: ['Tokyo'],
-      lengthOfTrip: 5,
-      arrivalAirport: 'Narita International Airport (NRT)',
-      departureAirport: 'Narita International Airport (NRT)',
-      timeOfArrival: '2025-06-13T17:00:00.000Z',
-      timeOfDeparture: '2025-06-13T20:00:00.000Z',
-      tripDetails: 'Some details',
-    };
-    sessionStorage.setItem('savedTrip', JSON.stringify(savedTripData));
-
-    const postErrorMessage = 'Failed to save trip';
-    (postSaveTrip as any).mockRejectedValue(new Error(postErrorMessage));
-    (getSavedTrips as any).mockResolvedValue([]);
-
-    const { result } = renderHook(() => useSavedTripsQuery(), {
-      wrapper: createWrapper(),
-    });
-
-    expect(mockOpenLoader).toHaveBeenCalled();
-
-    await waitFor(() => expect(result.current.isSuccess).toBe(false));
-
-    expect(mockGetToken).toHaveBeenCalled();
-    expect(postSaveTrip).toHaveBeenCalled();
     expect(mockCloseLoader).toHaveBeenCalled();
   });
 });

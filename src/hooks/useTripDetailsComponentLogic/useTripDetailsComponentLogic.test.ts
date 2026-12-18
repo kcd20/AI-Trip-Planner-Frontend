@@ -1,5 +1,6 @@
 import { useAuth, useUser } from '@clerk/clerk-react';
 import { act, renderHook, waitFor } from '@testing-library/react';
+import dayjs from 'dayjs';
 import { useAtomValue } from 'jotai';
 import { useFormContext } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
@@ -71,9 +72,9 @@ describe('useTripDetailsComponentLogic', () => {
         lengthOfTrip: 5,
         arrivalAirport: 'Narita International Airport (NRT)',
         departureAirport: 'Narita International Airport (NRT)',
-        timeOfArrival: '2025-06-13T17:00:00.000Z',
-        timeOfDeparture: '2025-06-13T20:00:00.000Z',
-        tripDetails: 'Some details',
+        // wall-clock times as picked in the time picker
+        timeOfArrival: dayjs('2025-06-13T10:00:00'),
+        timeOfDeparture: dayjs('2025-06-13T15:30:00'),
       });
       mockGetTripDetailsValues.mockReturnValue({
         tripDetails: 'Some trip details',
@@ -96,8 +97,8 @@ describe('useTripDetailsComponentLogic', () => {
           lengthOfTrip: 5,
           arrivalAirport: 'Narita International Airport (NRT)',
           departureAirport: 'Narita International Airport (NRT)',
-          timeOfArrival: '02:00 am',
-          timeOfDeparture: '05:00 am',
+          timeOfArrival: '10:00 am',
+          timeOfDeparture: '03:30 pm',
           tripDetails: 'Some trip details',
         },
         'mockToken'
@@ -188,9 +189,9 @@ describe('useTripDetailsComponentLogic', () => {
         lengthOfTrip: 5,
         arrivalAirport: 'Narita International Airport (NRT)',
         departureAirport: 'Narita International Airport (NRT)',
-        timeOfArrival: '2025-06-13T17:00:00.000Z',
-        timeOfDeparture: '2025-06-13T20:00:00.000Z',
-        tripDetails: 'Some details',
+        // wall-clock times as picked in the time picker
+        timeOfArrival: dayjs('2025-06-13T10:00:00'),
+        timeOfDeparture: dayjs('2025-06-13T15:30:00'),
       });
       mockGetTripDetailsValues.mockReturnValue({
         tripDetails: 'A great trip to Japan',
@@ -217,8 +218,8 @@ describe('useTripDetailsComponentLogic', () => {
           lengthOfTrip: 5,
           arrivalAirport: 'Narita International Airport (NRT)',
           departureAirport: 'Narita International Airport (NRT)',
-          timeOfArrival: '2025-06-13T17:00:00.000Z',
-          timeOfDeparture: '2025-06-13T20:00:00.000Z',
+          timeOfArrival: '10:00 am',
+          timeOfDeparture: '03:30 pm',
           tripDetails: 'A great trip to Japan',
         })
       );

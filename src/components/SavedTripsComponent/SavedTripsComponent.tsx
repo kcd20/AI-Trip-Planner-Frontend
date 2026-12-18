@@ -14,6 +14,7 @@ import { Link } from 'react-router-dom';
 import { DATE_DISPLAY_FORMAT, DATE_TIME_DISPLAY_FORMAT } from '../../constants';
 import useSavedTripsComponentLogic from '../../hooks/useSavedTripsComponentLogic/useSavedTripsComponentLogic';
 import useSavedTripsQuery from '../../hooks/useSavedTripsQuery/useSavedTripsQuery';
+import useSavePendingTrip from '../../hooks/useSavePendingTrip/useSavePendingTrip';
 import TripPdfComponent from '../TripPdfComponent/TripPdfComponent';
 
 const TableHeaders = [
@@ -30,7 +31,9 @@ const TableHeaders = [
 ];
 
 const SavedTripsComponent: React.FC = () => {
-  const { data, error } = useSavedTripsQuery();
+  // save a trip generated before logging in first, so the list includes it
+  const { isSavingPendingTrip } = useSavePendingTrip();
+  const { data, error } = useSavedTripsQuery({ enabled: !isSavingPendingTrip });
   const { onClickDelete } = useSavedTripsComponentLogic();
 
   if (error) {

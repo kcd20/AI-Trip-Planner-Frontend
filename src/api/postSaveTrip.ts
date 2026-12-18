@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-interface postSaveTripReqInterface {
+export interface postSaveTripReqInterface {
   destinations: string[];
   lengthOfTrip: string;
   arrivalAirport?: string;
