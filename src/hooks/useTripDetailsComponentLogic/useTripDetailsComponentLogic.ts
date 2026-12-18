@@ -1,20 +1,15 @@
 import { useAuth, useUser } from '@clerk/clerk-react';
-import dayjs from 'dayjs';
-import timezone from 'dayjs/plugin/timezone';
-import utc from 'dayjs/plugin/utc';
 import { useAtomValue } from 'jotai';
 import { RefObject, useEffect, useRef, useState } from 'react';
 import { useFormContext, UseFormGetValues } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 
-import postSaveTrip from '../../api/postSaveTrip';
-import { TIME_DISPLAY_FORMAT } from '../../constants';
+import postSaveTrip, { postSaveTripReqInterface } from '../../api/postSaveTrip';
+import { PENDING_TRIP_STORAGE_KEY } from '../../constants';
 import { tripDetailsAtom } from '../../store/atoms';
 import TravelFormInterface from '../../types/TravelFormInterface';
+import { formatTripTime } from '../../utils/tripTime/tripTime';
 import useSnackbar from '../useSnackbar/useSnackbar';
-
-dayjs.extend(utc);
-dayjs.extend(timezone);
 
 interface UseTripPlannerPageLogicParamsInterface {
   getMainFormValues: UseFormGetValues<TravelFormInterface>;
@@ -44,11 +39,10 @@ const useTripDetailsComponentLogic = ({
   const { getValues: getTripDetailsValues, reset: resetTripDetails } =
     useFormContext();
 
-  const saveTrip = async () => {
-    if (isSavingRef.current) {
-      return;
-    }
-
+  /** the save request, with times kept exactly as the user picked them */
+  const buildSaveTripRequest = (
+    itinerary: string
+  ): postSaveTripReqInterface => {
     const {
       destinations,
       lengthOfTrip,
@@ -57,6 +51,22 @@ const useTripDetailsComponentLogic = ({
       timeOfArrival,
       timeOfDeparture,
     } = getMainFormValues();
+
+    return {
+      destinations,
+      lengthOfTrip,
+      arrivalAirport: arrivalAirport ?? undefined,
+      departureAirport: departureAirport ?? undefined,
+      timeOfArrival: formatTripTime(timeOfArrival),
+      timeOfDeparture: formatTripTime(timeOfDeparture),
+      tripDetails: itinerary,
+    };
+  };
+
+  const saveTrip = async () => {
+    if (isSavingRef.current) {
+      return;
+    }
 
     const { tripDetails: tripDetailsFormValue } = getTripDetailsValues();
 
@@ -72,24 +82,7 @@ const useTripDetailsComponentLogic = ({
     setIsSaving(true);
     try {
       const token = await getToken();
-      await postSaveTrip(
-        {
-          destinations,
-          lengthOfTrip,
-          arrivalAirport: arrivalAirport ?? undefined,
-          departureAirport: departureAirport ?? undefined,
-          timeOfArrival: timeOfArrival
-            ? dayjs(timeOfArrival).tz('Asia/Tokyo').format(TIME_DISPLAY_FORMAT)
-            : undefined,
-          timeOfDeparture: timeOfDeparture
-            ? dayjs(timeOfDeparture)
-                .tz('Asia/Tokyo')
-                .format(TIME_DISPLAY_FORMAT)
-            : undefined,
-          tripDetails: tripDetailsFormValue,
-        },
-        token
-      );
+      await postSaveTrip(buildSaveTripRequest(tripDetailsFormValue), token);
       navigate('/trips');
     } catch (error) {
       openSnackbar({
@@ -102,29 +95,13 @@ const useTripDetailsComponentLogic = ({
     }
   };
 
+  /** stores the trip so it can be saved once the user has logged in */
   const loginAndSave = () => {
-    const {
-      destinations,
-      lengthOfTrip,
-      arrivalAirport,
-      departureAirport,
-      timeOfArrival,
-      timeOfDeparture,
-    } = getMainFormValues();
-
     const { tripDetails: tripDetailsFormValue } = getTripDetailsValues();
 
     sessionStorage.setItem(
-      'savedTrip',
-      JSON.stringify({
-        destinations,
-        lengthOfTrip,
-        arrivalAirport,
-        departureAirport,
-        timeOfArrival,
-        timeOfDeparture,
-        tripDetails: tripDetailsFormValue,
-      })
+      PENDING_TRIP_STORAGE_KEY,
+      JSON.stringify(buildSaveTripRequest(tripDetailsFormValue))
     );
     navigate('/login');
   };

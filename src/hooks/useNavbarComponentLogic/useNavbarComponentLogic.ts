@@ -3,6 +3,7 @@ import { useSetAtom } from 'jotai';
 import { useCallback, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
+import { PENDING_TRIP_STORAGE_KEY } from '../../constants';
 import { disableFormAtom, tripDetailsAtom } from '../../store/atoms';
 
 interface UseNavbarComponentLogicReturnInterface {
@@ -24,7 +25,7 @@ const useNavbarComponentLogic = (): UseNavbarComponentLogicReturnInterface => {
   );
 
   const onClickLandingPage = useCallback(() => {
-    sessionStorage.removeItem('savedTrip');
+    sessionStorage.removeItem(PENDING_TRIP_STORAGE_KEY);
     setDisableForm(false);
     setTripDetails('');
     navigate('/');

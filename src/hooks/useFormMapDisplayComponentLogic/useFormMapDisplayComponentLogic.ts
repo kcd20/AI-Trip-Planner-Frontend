@@ -1,5 +1,4 @@
 import { useAuth } from '@clerk/clerk-react';
-import dayjs from 'dayjs';
 import { useSetAtom } from 'jotai';
 import { useCallback, useEffect, useRef } from 'react';
 import { UseFormGetValues, UseFormReset } from 'react-hook-form';
@@ -7,7 +6,6 @@ import { useLocation } from 'react-router-dom';
 
 import getTrip from '../../api/getTrip';
 import postGenerateTrip from '../../api/postGenerateTrip';
-import { TIME_DISPLAY_FORMAT } from '../../constants';
 import {
   disableActionsAtom,
   disableFormAtom,
@@ -17,6 +15,7 @@ import {
 } from '../../store/atoms';
 import TravelFormInterface from '../../types/TravelFormInterface';
 import getGenerateTripErrorMessage from '../../utils/getGenerateTripErrorMessage/getGenerateTripErrorMessage';
+import { formatTripTime, parseTripTime } from '../../utils/tripTime/tripTime';
 import useSnackbar from '../useSnackbar/useSnackbar';
 
 interface UseFormMapDisplayComponentLogicParamsInterface {
@@ -70,12 +69,8 @@ const useFormMapDisplayComponentLogic = ({
           lengthOfTrip,
           arrivalAirport,
           departureAirport,
-          timeOfArrival: timeOfArrival
-            ? dayjs(timeOfArrival).format(TIME_DISPLAY_FORMAT)
-            : undefined,
-          timeOfDeparture: timeOfDeparture
-            ? dayjs(timeOfDeparture).format(TIME_DISPLAY_FORMAT)
-            : undefined,
+          timeOfArrival: formatTripTime(timeOfArrival),
+          timeOfDeparture: formatTripTime(timeOfDeparture),
         },
         abortController.signal
       );
@@ -133,18 +128,8 @@ const useFormMapDisplayComponentLogic = ({
           lengthOfTrip: data.lengthOfTrip,
           arrivalAirport: data.arrivalAirport,
           departureAirport: data.departureAirport,
-          timeOfArrival: data.timeOfArrival
-            ? dayjs(
-                `${dayjs().format('YYYY-MM-DD')} ${data.timeOfArrival}`,
-                'YYYY-MM-DD hh:mm a'
-              )
-            : undefined,
-          timeOfDeparture: data.timeOfDeparture
-            ? dayjs(
-                `${dayjs().format('YYYY-MM-DD')} ${data.timeOfDeparture}`,
-                'YYYY-MM-DD hh:mm a'
-              )
-            : undefined,
+          timeOfArrival: parseTripTime(data.timeOfArrival),
+          timeOfDeparture: parseTripTime(data.timeOfDeparture),
         });
 
         resetTripDetails({

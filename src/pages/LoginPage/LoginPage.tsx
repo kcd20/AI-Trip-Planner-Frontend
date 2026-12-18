@@ -2,6 +2,8 @@ import { SignIn } from '@clerk/clerk-react';
 import Box from '@mui/material/Box';
 import { CSSProperties, FC } from 'react';
 
+import { PENDING_TRIP_STORAGE_KEY } from '../../constants';
+
 const classes = {
   root: {
     position: 'absolute',
@@ -12,7 +14,7 @@ const classes = {
 } as const;
 
 const LoginPage: FC = () => {
-  const savedTrip = sessionStorage.getItem('savedTrip');
+  const savedTrip = sessionStorage.getItem(PENDING_TRIP_STORAGE_KEY);
   return (
     <Box sx={classes.root}>
       <SignIn
