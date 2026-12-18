@@ -1,12 +1,20 @@
 import { useAuth, useUser } from '@clerk/clerk-react';
-import { useAtomValue } from 'jotai';
+import { useQueryClient } from '@tanstack/react-query';
+import { isAxiosError } from 'axios';
+import { useAtom, useAtomValue } from 'jotai';
 import { RefObject, useEffect, useRef, useState } from 'react';
 import { useFormContext, UseFormGetValues } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 
 import postSaveTrip, { postSaveTripReqInterface } from '../../api/postSaveTrip';
+import putUpdateTrip from '../../api/putUpdateTrip';
 import { PENDING_TRIP_STORAGE_KEY } from '../../constants';
-import { hasTripAtom, itineraryAtom, tripDetailsAtom } from '../../store/atoms';
+import {
+  hasTripAtom,
+  itineraryAtom,
+  savedTripAtom,
+  tripDetailsAtom,
+} from '../../store/atoms';
 import TravelFormInterface from '../../types/TravelFormInterface';
 import buildTripProfile from '../../utils/buildTripProfile/buildTripProfile';
 import { formatTripTime } from '../../utils/tripTime/tripTime';
@@ -18,7 +26,14 @@ interface UseTripPlannerPageLogicParamsInterface {
 interface UseTripPlannerPageLogicReturnInterface {
   isSignedIn: boolean;
   isSaving: boolean;
+  /** saves the trip as a new one in the saved list */
   saveTrip: () => Promise<void>;
+  /** true when the trip on screen was opened from the saved list */
+  isSavedTrip: boolean;
+  /** true while the saved trip matches what's on screen */
+  hasNoChanges: boolean;
+  /** updates the saved trip on screen in place */
+  saveChanges: () => Promise<void>;
   tripDetailsRef: RefObject<HTMLDivElement | null>;
   loginAndSave: () => void;
 }
@@ -30,6 +45,7 @@ const useTripDetailsComponentLogic = ({
   const navigate = useNavigate();
   const { isSignedIn } = useUser();
   const { openSnackbar } = useSnackbar();
+  const queryClient = useQueryClient();
   const tripDetailsRef = useRef<HTMLDivElement>(null);
   const [isSaving, setIsSaving] = useState(false);
   // a ref as well as state, so a fast double click can't start two saves
@@ -38,6 +54,9 @@ const useTripDetailsComponentLogic = ({
   const tripDetails = useAtomValue(tripDetailsAtom);
   const itinerary = useAtomValue(itineraryAtom);
   const hasTrip = useAtomValue(hasTripAtom);
+  const [savedTrip, setSavedTrip] = useAtom(savedTripAtom);
+  // only structured trips can be updated; older markdown ones save as new
+  const isSavedTrip = !!savedTrip && !!itinerary;
 
   const { getValues: getTripDetailsValues, reset: resetTripDetails } =
     useFormContext();
@@ -102,6 +121,46 @@ const useTripDetailsComponentLogic = ({
     }
   };
 
+  const saveChanges = async () => {
+    if (isSavingRef.current || !savedTrip || !itinerary) {
+      return;
+    }
+
+    isSavingRef.current = true;
+    setIsSaving(true);
+    try {
+      const token = await getToken();
+      await putUpdateTrip(
+        savedTrip.id,
+        { profile: buildTripProfile(getMainFormValues()), itinerary },
+        token
+      );
+      setSavedTrip({ id: savedTrip.id, itinerary });
+      await queryClient.invalidateQueries({ queryKey: ['savedTrips'] });
+      openSnackbar({ severity: 'success', description: 'Changes saved.' });
+    } catch (error) {
+      const status = isAxiosError(error) ? error.response?.status : undefined;
+      if (status === 403 || status === 404) {
+        // deleted, or not this user's: the button goes back to Save trip
+        setSavedTrip(null);
+        openSnackbar({
+          severity: 'error',
+          description:
+            'This trip is no longer in your saved trips. Save it as a new trip instead.',
+        });
+      } else {
+        openSnackbar({
+          severity: 'error',
+          description:
+            'There was an error saving your changes. Please try again.',
+        });
+      }
+    } finally {
+      isSavingRef.current = false;
+      setIsSaving(false);
+    }
+  };
+
   /** stores the trip so it can be saved once the user has logged in */
   const loginAndSave = () => {
     const { tripDetails: tripDetailsFormValue } = getTripDetailsValues();
@@ -131,6 +190,9 @@ const useTripDetailsComponentLogic = ({
     isSignedIn: isSignedIn ?? false,
     isSaving,
     saveTrip,
+    isSavedTrip,
+    hasNoChanges: isSavedTrip && savedTrip?.itinerary === itinerary,
+    saveChanges,
     tripDetailsRef,
     loginAndSave,
   };

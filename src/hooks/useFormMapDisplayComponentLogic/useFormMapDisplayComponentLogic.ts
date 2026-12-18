@@ -14,6 +14,7 @@ import {
   itineraryAtom,
   modalPropsAtom,
   openModalAtom,
+  savedTripAtom,
   tripDetailsAtom,
   wizardMaxStepAtom,
   wizardStepAtom,
@@ -55,6 +56,7 @@ const useFormMapDisplayComponentLogic = ({
   const setDisableForm = useSetAtom(disableFormAtom);
   const setTripDetails = useSetAtom(tripDetailsAtom);
   const setItinerary = useSetAtom(itineraryAtom);
+  const setSavedTrip = useSetAtom(savedTripAtom);
   const setWizardStep = useSetAtom(wizardStepAtom);
   const setWizardMaxStep = useSetAtom(wizardMaxStepAtom);
 
@@ -72,6 +74,8 @@ const useFormMapDisplayComponentLogic = ({
       );
       setTripDetails('');
       setItinerary(itinerary);
+      // a new itinerary is a new trip, even if it began as a saved one
+      setSavedTrip(null);
       setDisableForm(true);
     } catch (error) {
       const description = getGenerateTripErrorMessage(error);
@@ -99,6 +103,7 @@ const useFormMapDisplayComponentLogic = ({
       proceedAction: () => {
         setItinerary(null);
         setTripDetails('');
+        setSavedTrip(null);
         setDisableForm(false);
         // back to the review step, answers intact
         setWizardStep(REVIEW_STEP_INDEX);
@@ -124,6 +129,9 @@ const useFormMapDisplayComponentLogic = ({
         // older trips have markdown instead of a structured itinerary
         setItinerary(data.itinerary ?? null);
         setTripDetails(data.itinerary ? '' : (data.tripDetails ?? ''));
+        setSavedTrip(
+          data.itinerary ? { id: data.id, itinerary: data.itinerary } : null
+        );
 
         resetMainForm(
           data.profile
@@ -160,6 +168,7 @@ const useFormMapDisplayComponentLogic = ({
     setDisableAction,
     setDisableForm,
     setItinerary,
+    setSavedTrip,
     setTripDetails,
     setWizardMaxStep,
     setWizardStep,

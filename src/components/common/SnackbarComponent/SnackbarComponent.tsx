@@ -14,6 +14,8 @@ interface SnackbarComponentProps {
   description: string;
   severity: AlertColor;
   onClose: () => void;
+  /** clears the action bar pinned to the bottom of the trip page on mobile */
+  aboveActionBar?: boolean;
 }
 
 const SnackbarComponent: FC<SnackbarComponentProps> = ({
@@ -21,6 +23,7 @@ const SnackbarComponent: FC<SnackbarComponentProps> = ({
   description,
   severity,
   onClose,
+  aboveActionBar = false,
 }): JSX.Element => {
   return (
     <Box>
@@ -29,6 +32,7 @@ const SnackbarComponent: FC<SnackbarComponentProps> = ({
         autoHideDuration={4000}
         open={openSnackbar}
         slots={{ transition: GrowTransition }}
+        sx={aboveActionBar ? { bottom: { xs: 84, md: 24 } } : undefined}
         onClose={onClose}
       >
         <Alert severity={severity} sx={{ width: '100%' }} variant="filled">

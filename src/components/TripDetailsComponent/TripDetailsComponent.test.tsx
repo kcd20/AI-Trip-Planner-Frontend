@@ -52,6 +52,9 @@ vi.mock(
 const mockIsSignedIn = vi.fn();
 const mockIsSaving = vi.fn();
 const mockSaveTrip = vi.fn();
+const mockIsSavedTrip = vi.fn();
+const mockHasNoChanges = vi.fn();
+const mockSaveChanges = vi.fn();
 vi.mock(
   '../../hooks/useTripDetailsComponentLogic/useTripDetailsComponentLogic',
   () => ({
@@ -60,6 +63,9 @@ vi.mock(
       isSaving: mockIsSaving(),
       tripDetailsRef: vi.fn(),
       saveTrip: mockSaveTrip,
+      isSavedTrip: mockIsSavedTrip(),
+      hasNoChanges: mockHasNoChanges(),
+      saveChanges: mockSaveChanges,
       loginAndSave: vi.fn(),
     }),
   })
@@ -175,6 +181,8 @@ describe('TripDetailsComponent', () => {
     vi.clearAllMocks();
     mockIsSaving.mockReturnValue(false);
     mockIsSignedIn.mockReturnValue(true);
+    mockIsSavedTrip.mockReturnValue(false);
+    mockHasNoChanges.mockReturnValue(false);
   });
 
   afterEach(() => {
@@ -474,6 +482,88 @@ describe('TripDetailsComponent', () => {
       expect(day1).toHaveTextContent(
         'Omoide Yokocho – Yakitori stalls.Senso-ji Temple'
       );
+    });
+
+    it('offers no more than four places in a time of day', () => {
+      const [day1] = STRUCTURED.days;
+      const afternoon = day1.slots[0];
+      const fullAfternoon = {
+        ...afternoon,
+        items: [0, 1, 2, 3].map((index) => ({
+          ...afternoon.items[0],
+          id: `full-${index}`,
+          place: `Stop ${index + 1}`,
+        })),
+      };
+      renderComponent('', {
+        ...STRUCTURED,
+        days: [
+          { ...day1, slots: [fullAfternoon, day1.slots[1]] },
+          ...STRUCTURED.days.slice(1),
+        ],
+      });
+      fireEvent.click(screen.getByRole('button', { name: 'Edit itinerary' }));
+
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Move Omoide Yokocho' })
+      );
+      expect(
+        screen.getByRole('menuitem', { name: 'Move to afternoon (full)' })
+      ).toHaveAttribute('aria-disabled', 'true');
+      fireEvent.keyDown(screen.getByRole('menu'), { key: 'Escape' });
+
+      const [firstDay] = screen.getAllByRole('article');
+      fireEvent.click(
+        within(firstDay).getByRole('button', { name: 'Add a place' })
+      );
+      fireEvent.mouseDown(
+        within(firstDay).getByRole('combobox', { name: 'Time of day' })
+      );
+      expect(
+        screen.getByRole('option', { name: 'Afternoon (full)' })
+      ).toHaveAttribute('aria-disabled', 'true');
+    });
+
+    describe('opened from the saved list', () => {
+      beforeEach(() => {
+        mockIsSavedTrip.mockReturnValue(true);
+      });
+
+      it('saves changes to the saved trip', () => {
+        renderComponent('', STRUCTURED);
+
+        expect(
+          screen.queryByRole('button', { name: 'Save trip' })
+        ).not.toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+
+        expect(mockSaveChanges).toHaveBeenCalled();
+        expect(mockSaveTrip).not.toHaveBeenCalled();
+      });
+
+      it('can save a copy as a new trip', () => {
+        renderComponent('', STRUCTURED);
+
+        fireEvent.click(
+          screen.getByRole('button', { name: 'More ways to save' })
+        );
+        fireEvent.click(
+          screen.getByRole('menuitem', { name: 'Save as new trip' })
+        );
+
+        expect(mockSaveTrip).toHaveBeenCalled();
+        expect(mockSaveChanges).not.toHaveBeenCalled();
+      });
+
+      it('shows Saved while nothing has changed', () => {
+        mockHasNoChanges.mockReturnValue(true);
+        renderComponent('', STRUCTURED);
+
+        expect(screen.getByRole('button', { name: 'Saved' })).toBeDisabled();
+        expect(
+          screen.getByRole('button', { name: 'More ways to save' })
+        ).toBeEnabled();
+      });
     });
 
     it('downloads the PDF from the structured itinerary', () => {

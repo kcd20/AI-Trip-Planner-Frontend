@@ -20,6 +20,8 @@ interface ItineraryItemFormComponentProps {
   initial?: ItemDraft;
   /** shows a time-of-day picker, for adding a place */
   initialPeriod?: SlotPeriod;
+  /** parts of the day that can't be picked, because they're full */
+  fullPeriods?: SlotPeriod[];
   submitLabel: string;
   onSave: (draft: ItemDraft, period: SlotPeriod) => void;
   onCancel: () => void;
@@ -29,6 +31,7 @@ interface ItineraryItemFormComponentProps {
 const ItineraryItemFormComponent: FC<ItineraryItemFormComponentProps> = ({
   initial = { place: '', note: '' },
   initialPeriod,
+  fullPeriods = [],
   submitLabel,
   onSave,
   onCancel,
@@ -79,8 +82,13 @@ const ItineraryItemFormComponent: FC<ItineraryItemFormComponentProps> = ({
           onChange={(event) => setPeriod(event.target.value as SlotPeriod)}
         >
           {PERIOD_ORDER.map((option) => (
-            <MenuItem key={option} value={option}>
+            <MenuItem
+              key={option}
+              disabled={fullPeriods.includes(option)}
+              value={option}
+            >
               {PERIOD_LABELS[option]}
+              {fullPeriods.includes(option) && ' (full)'}
             </MenuItem>
           ))}
         </TextField>

@@ -7,6 +7,7 @@ import { PENDING_TRIP_STORAGE_KEY } from '../../constants';
 import {
   disableFormAtom,
   itineraryAtom,
+  savedTripAtom,
   tripDetailsAtom,
 } from '../../store/atoms';
 
@@ -22,6 +23,7 @@ const useNavbarComponentLogic = (): UseNavbarComponentLogicReturnInterface => {
   const navigate = useNavigate();
   const setTripDetails = useSetAtom(tripDetailsAtom);
   const setItinerary = useSetAtom(itineraryAtom);
+  const setSavedTrip = useSetAtom(savedTripAtom);
   const setDisableForm = useSetAtom(disableFormAtom);
 
   const isOnLoginOrRegisterPage = useMemo(
@@ -34,8 +36,9 @@ const useNavbarComponentLogic = (): UseNavbarComponentLogicReturnInterface => {
     setDisableForm(false);
     setTripDetails('');
     setItinerary(null);
+    setSavedTrip(null);
     navigate('/');
-  }, [navigate, setDisableForm, setItinerary, setTripDetails]);
+  }, [navigate, setDisableForm, setItinerary, setSavedTrip, setTripDetails]);
 
   return {
     isSignedIn: isSignedIn || false,

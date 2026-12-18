@@ -22,6 +22,8 @@ import useItineraryEditor from '../../hooks/useItineraryEditor/useItineraryEdito
 import { SlotPeriod, TripItem, TripSlot } from '../../types/TripItinerary';
 import {
   addItem,
+  getFullPeriods,
+  MAX_ITEMS_PER_PERIOD,
   moveItem,
   moveItemToPeriod,
   PERIOD_ORDER,
@@ -46,6 +48,8 @@ interface ItemRowProps {
   isFirst: boolean;
   isLast: boolean;
   isEditing: boolean;
+  /** parts of the day it can't be moved to */
+  fullPeriods: SlotPeriod[];
 }
 
 const ItemRow: FC<ItemRowProps> = ({
@@ -55,6 +59,7 @@ const ItemRow: FC<ItemRowProps> = ({
   isFirst,
   isLast,
   isEditing,
+  fullPeriods,
 }) => {
   const { edit } = useItineraryEditor();
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -197,6 +202,7 @@ const ItemRow: FC<ItemRowProps> = ({
               {PERIOD_ORDER.filter((other) => other !== period).map((other) => (
                 <MenuItem
                   key={other}
+                  disabled={fullPeriods.includes(other)}
                   onClick={() =>
                     move(
                       (itinerary) =>
@@ -206,6 +212,7 @@ const ItemRow: FC<ItemRowProps> = ({
                   }
                 >
                   Move to {PERIOD_LABELS[other].toLowerCase()}
+                  {fullPeriods.includes(other) && ' (full)'}
                 </MenuItem>
               ))}
             </Menu>
@@ -231,6 +238,11 @@ const DaySlotsComponent: FC<DaySlotsComponentProps> = ({
 }) => {
   const { edit } = useItineraryEditor();
   const [isAdding, setIsAdding] = useState(false);
+  const fullPeriods = getFullPeriods(slots);
+  const openPeriods = PERIOD_ORDER.filter(
+    (period) => !fullPeriods.includes(period)
+  );
+  const lastPeriod = slots.at(-1)?.period;
 
   return (
     <Box sx={{ display: 'grid', gap: { xs: 2, md: 2.5 } }}>
@@ -273,6 +285,7 @@ const DaySlotsComponent: FC<DaySlotsComponentProps> = ({
                   <ItemRow
                     key={item.id}
                     dayId={dayId}
+                    fullPeriods={fullPeriods}
                     isEditing={isEditing}
                     isFirst={itemIndex === 0}
                     isLast={itemIndex === items.length - 1}
@@ -292,10 +305,23 @@ const DaySlotsComponent: FC<DaySlotsComponentProps> = ({
         </Typography>
       )}
 
+      {isEditing && !openPeriods.length && (
+        <Typography color="text.secondary" variant="body2">
+          This day is full: each time of day holds up to {MAX_ITEMS_PER_PERIOD}{' '}
+          places. Remove one to add another.
+        </Typography>
+      )}
+
       {isEditing &&
+        !!openPeriods.length &&
         (isAdding ? (
           <ItineraryItemFormComponent
-            initialPeriod={slots.at(-1)?.period ?? 'morning'}
+            fullPeriods={fullPeriods}
+            initialPeriod={
+              lastPeriod && openPeriods.includes(lastPeriod)
+                ? lastPeriod
+                : openPeriods[0]
+            }
             submitLabel="Add place"
             onCancel={() => setIsAdding(false)}
             onSave={(draft, period) => {

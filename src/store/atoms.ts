@@ -38,6 +38,15 @@ export const modalPropsAtom = atom<{
 export const itineraryAtom = atom<TripItinerary | null>(null);
 /** markdown itinerary: only for trips saved before itineraries were structured */
 export const tripDetailsAtom = atom('');
+/**
+ * The saved trip on screen, if it was opened from the saved list, with the
+ * itinerary as it was last saved. Edits and undo swap the itinerary object,
+ * so it is unchanged exactly while `itinerary` is still the one on screen.
+ */
+export const savedTripAtom = atom<{
+  id: string;
+  itinerary: TripItinerary;
+} | null>(null);
 /** true once there's an itinerary of either kind to show */
 export const hasTripAtom = atom(
   (get) => get(itineraryAtom) !== null || get(tripDetailsAtom) !== ''

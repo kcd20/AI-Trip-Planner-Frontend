@@ -1,12 +1,15 @@
 import { useAuth, useUser } from '@clerk/clerk-react';
+import { useQueryClient } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
+import { AxiosError, AxiosHeaders } from 'axios';
 import dayjs from 'dayjs';
-import { useAtomValue } from 'jotai';
+import { useAtom, useAtomValue } from 'jotai';
 import { useFormContext } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import postSaveTrip from '../../api/postSaveTrip';
+import putUpdateTrip from '../../api/putUpdateTrip';
 import useSnackbar from '../useSnackbar/useSnackbar';
 
 import useTripDetailsComponentLogic from './useTripDetailsComponentLogic';
@@ -15,7 +18,9 @@ vi.mock('@clerk/clerk-react');
 vi.mock('jotai');
 vi.mock('react-hook-form');
 vi.mock('react-router-dom');
+vi.mock('@tanstack/react-query');
 vi.mock('../../api/postSaveTrip');
+vi.mock('../../api/putUpdateTrip');
 vi.mock('../useSnackbar/useSnackbar');
 
 describe('useTripDetailsComponentLogic', () => {
@@ -27,9 +32,16 @@ describe('useTripDetailsComponentLogic', () => {
   const mockResetTripDetails = vi.fn();
   const mockPostSaveTrip = vi.fn();
   const mockOpenSnackbar = vi.fn();
+  const mockSetSavedTrip = vi.fn();
+  const mockInvalidateQueries = vi.fn();
 
   beforeEach(() => {
     vi.clearAllMocks();
+
+    (useAtom as any).mockReturnValue([null, mockSetSavedTrip]);
+    (useQueryClient as any).mockReturnValue({
+      invalidateQueries: mockInvalidateQueries,
+    });
 
     (useAuth as any).mockReturnValue({ getToken: mockGetToken });
     (useUser as any).mockReturnValue({ isSignedIn: true });
@@ -203,6 +215,112 @@ describe('useTripDetailsComponentLogic', () => {
 
       expect(mockPostSaveTrip).toHaveBeenCalledTimes(1);
       expect(result.current.isSaving).toBe(false);
+    });
+  });
+
+  describe('saveChanges', () => {
+    const itinerary = { overview: 'A trip.', days: [], tips: [] };
+    const editedItinerary = { overview: 'An edited trip.', days: [], tips: [] };
+
+    const renderSavedTrip = (onScreen = editedItinerary) => {
+      (useAtomValue as any).mockReturnValue(onScreen);
+      (useAtom as any).mockReturnValue([
+        { id: 'trip-1', itinerary },
+        mockSetSavedTrip,
+      ]);
+      return renderHook(() =>
+        useTripDetailsComponentLogic({
+          getMainFormValues: mockGetMainFormValues,
+        })
+      );
+    };
+
+    beforeEach(() => {
+      mockGetMainFormValues.mockReturnValue({
+        destinations: ['Tokyo'],
+        lengthOfTrip: 5,
+      });
+    });
+
+    it('is not a saved trip when the trip was not opened from the list', () => {
+      (useAtomValue as any).mockReturnValue(itinerary);
+      const { result } = renderHook(() =>
+        useTripDetailsComponentLogic({
+          getMainFormValues: mockGetMainFormValues,
+        })
+      );
+      expect(result.current.isSavedTrip).toBe(false);
+      expect(result.current.hasNoChanges).toBe(false);
+    });
+
+    it('has no changes while the saved itinerary is on screen', () => {
+      const { result } = renderSavedTrip(itinerary);
+      expect(result.current.isSavedTrip).toBe(true);
+      expect(result.current.hasNoChanges).toBe(true);
+    });
+
+    it('updates the saved trip in place and stays on the page', async () => {
+      const { result } = renderSavedTrip();
+      expect(result.current.hasNoChanges).toBe(false);
+
+      await act(() => result.current.saveChanges());
+
+      expect(putUpdateTrip).toHaveBeenCalledWith(
+        'trip-1',
+        {
+          profile: { destinations: ['Tokyo'], lengthOfTrip: 5 },
+          itinerary: editedItinerary,
+        },
+        'mockToken'
+      );
+      expect(mockSetSavedTrip).toHaveBeenCalledWith({
+        id: 'trip-1',
+        itinerary: editedItinerary,
+      });
+      expect(mockInvalidateQueries).toHaveBeenCalledWith({
+        queryKey: ['savedTrips'],
+      });
+      expect(mockOpenSnackbar).toHaveBeenCalledWith({
+        severity: 'success',
+        description: 'Changes saved.',
+      });
+      expect(mockNavigate).not.toHaveBeenCalled();
+    });
+
+    it('forgets the saved trip when it no longer exists', async () => {
+      (putUpdateTrip as any).mockRejectedValue(
+        new AxiosError('Not found', '404', undefined, undefined, {
+          status: 404,
+          statusText: 'Not Found',
+          data: 'Trip not found',
+          headers: {},
+          config: { headers: new AxiosHeaders() },
+        })
+      );
+      const { result } = renderSavedTrip();
+
+      await act(() => result.current.saveChanges());
+
+      expect(mockSetSavedTrip).toHaveBeenCalledWith(null);
+      expect(mockOpenSnackbar).toHaveBeenCalledWith({
+        severity: 'error',
+        description:
+          'This trip is no longer in your saved trips. Save it as a new trip instead.',
+      });
+    });
+
+    it('keeps the saved trip when saving fails for another reason', async () => {
+      (putUpdateTrip as any).mockRejectedValue(new Error('Network Error'));
+      const { result } = renderSavedTrip();
+
+      await act(() => result.current.saveChanges());
+
+      expect(mockSetSavedTrip).not.toHaveBeenCalled();
+      expect(mockOpenSnackbar).toHaveBeenCalledWith({
+        severity: 'error',
+        description:
+          'There was an error saving your changes. Please try again.',
+      });
     });
   });
 

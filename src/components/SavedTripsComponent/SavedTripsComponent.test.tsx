@@ -190,6 +190,45 @@ describe('SavedTripsComponent', () => {
     );
   });
 
+  describe('a trip planned with the wizard', () => {
+    beforeEach(() => {
+      mockSavedTrips.mockReturnValue({
+        data: [
+          {
+            ...SAVED_TRIPS.data[1],
+            // 20 Jan 2025, then edited 3 Feb 2025
+            createdOn: '1737331200000',
+            updatedOn: '1738540800000',
+            profile: {
+              destinations: ['Hokkaido'],
+              lengthOfTrip: 1,
+              travelMonth: 2,
+              groupType: 'couple',
+            },
+          },
+        ],
+      });
+    });
+
+    test('shows its month, group and when it was edited on desktop', () => {
+      renderComponent(true);
+
+      const [row] = screen.getAllByRole('row').slice(1);
+      expect(within(row).getByText('February · Couple')).toBeInTheDocument();
+      expect(within(row).getByText('Edited 3 Feb 2025')).toBeInTheDocument();
+    });
+
+    test('shows the same on mobile', () => {
+      renderComponent(false);
+
+      const [card] = screen.getAllByRole('article');
+      expect(card).toHaveTextContent(
+        '1 day · Created 20 Jan 2025 · Edited 3 Feb 2025'
+      );
+      expect(card).toHaveTextContent('February · Couple');
+    });
+  });
+
   test('calls onClickDelete with the trip id', () => {
     renderComponent(true);
 

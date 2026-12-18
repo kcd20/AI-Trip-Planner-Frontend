@@ -2,6 +2,8 @@ import { TripItinerary, TripProfile } from './TripItinerary';
 
 interface SavedTripsInterface {
   createdOn: string;
+  /** set when the trip was changed after saving, same format as createdOn */
+  updatedOn?: string;
   id: string;
   destinations: string[];
   lengthOfTrip: string;

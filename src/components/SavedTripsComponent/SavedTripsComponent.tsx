@@ -34,6 +34,12 @@ import getAirportCode from '../../utils/getAirportCode/getAirportCode';
 const formatCreated = (createdOn: string) =>
   dayjs(Number(createdOn)).format('D MMM YYYY');
 
+/** month, group and interests, for trips planned with the wizard */
+const getTripStyle = (trip: SavedTripsInterface): string =>
+  trip.profile
+    ? describeTripStyle(profileToFormValues(trip.profile)).join(' · ')
+    : '';
+
 const formatDays = (lengthOfTrip: string) =>
   `${lengthOfTrip} ${lengthOfTrip === '1' ? 'day' : 'days'}`;
 
@@ -230,10 +236,18 @@ const SavedTripsComponent: FC = () => {
           <TableBody>
             {trips.map((trip) => {
               const flights = getFlights(trip);
+              const style = getTripStyle(trip);
               return (
                 <TableRow key={trip.id}>
                   <TableCell component="th" scope="row">
-                    <PrefectureChips destinations={trip.destinations} />
+                    <Box sx={{ display: 'grid', gap: 0.75 }}>
+                      <PrefectureChips destinations={trip.destinations} />
+                      {style && (
+                        <Typography color="text.secondary" variant="body2">
+                          {style}
+                        </Typography>
+                      )}
+                    </Box>
                   </TableCell>
                   <TableCell sx={{ fontWeight: 700 }}>
                     {formatDays(trip.lengthOfTrip)}
@@ -259,6 +273,11 @@ const SavedTripsComponent: FC = () => {
                   </TableCell>
                   <TableCell sx={{ color: 'text.secondary' }}>
                     {formatCreated(trip.createdOn)}
+                    {trip.updatedOn && (
+                      <Typography color="text.secondary" variant="body2">
+                        Edited {formatCreated(trip.updatedOn)}
+                      </Typography>
+                    )}
                   </TableCell>
                   <TableCell align="right">
                     <TripActions
@@ -280,6 +299,7 @@ const SavedTripsComponent: FC = () => {
       <Box sx={{ display: 'grid', gap: 2 }}>
         {trips.map((trip) => {
           const flights = getFlights(trip);
+          const style = getTripStyle(trip);
           return (
             <Card
               key={trip.id}
@@ -293,7 +313,10 @@ const SavedTripsComponent: FC = () => {
                     {formatDays(trip.lengthOfTrip)}
                   </Box>
                   {` · Created ${formatCreated(trip.createdOn)}`}
+                  {trip.updatedOn &&
+                    ` · Edited ${formatCreated(trip.updatedOn)}`}
                 </Typography>
+                {style && <Typography variant="body2">{style}</Typography>}
                 <Typography variant="body2">
                   {flights.length ? flights.join(' · ') : 'No flights added'}
                 </Typography>

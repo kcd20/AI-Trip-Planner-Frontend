@@ -15,6 +15,7 @@ import {
   modalPropsAtom,
   openModalAtom,
   itineraryAtom,
+  savedTripAtom,
   tripDetailsAtom,
 } from '../../store/atoms';
 import { GENERATE_TRIP_ERROR_MESSAGES } from '../../utils/getGenerateTripErrorMessage/getGenerateTripErrorMessage';
@@ -57,6 +58,7 @@ const mockSetOpenModal = vi.fn();
 const mockSetModalProps = vi.fn();
 const mockSetTripDetails = vi.fn();
 const mockSetItinerary = vi.fn();
+const mockSetSavedTrip = vi.fn();
 
 const MOCK_ITINERARY = {
   overview: 'A quick trip.',
@@ -94,6 +96,9 @@ vi.mock('jotai', async (importOriginal) => {
       }
       if (atom === itineraryAtom) {
         return mockSetItinerary;
+      }
+      if (atom === savedTripAtom) {
+        return mockSetSavedTrip;
       }
       return vi.fn(); // Fallback for any unhandled atom
     }),
@@ -160,6 +165,8 @@ describe('useFormMapDisplayComponentLogic', () => {
 
       expect(mockSetItinerary).toHaveBeenCalledWith(MOCK_ITINERARY);
       expect(mockSetTripDetails).toHaveBeenCalledWith('');
+      // a fresh itinerary is a new trip, not an edit of a saved one
+      expect(mockSetSavedTrip).toHaveBeenCalledWith(null);
       expect(mockSetDisableForm).toHaveBeenCalledWith(true);
 
       expect(mockSetDisableActions).toHaveBeenCalledWith(false);
@@ -376,6 +383,8 @@ describe('useFormMapDisplayComponentLogic', () => {
       // an older trip: markdown, no structured itinerary
       expect(mockSetItinerary).toHaveBeenCalledWith(null);
       expect(mockSetTripDetails).toHaveBeenCalledWith(mockTripData.tripDetails);
+      // markdown trips can't be updated in place
+      expect(mockSetSavedTrip).toHaveBeenCalledWith(null);
 
       expect(mockResetMainForm).toHaveBeenCalledTimes(1);
       const resetMainFormArgs = mockResetMainForm.mock.calls[0][0];
@@ -410,6 +419,7 @@ describe('useFormMapDisplayComponentLogic', () => {
     it('should load a structured saved trip into the itinerary', async () => {
       (useLocation as Mock).mockReturnValue({ state: 'trip-456' });
       (getTrip as Mock).mockResolvedValue({
+        id: 'trip-456',
         destinations: ['Osaka'],
         lengthOfTrip: '1',
         profile: { destinations: ['Osaka'], lengthOfTrip: 1 },
@@ -426,6 +436,10 @@ describe('useFormMapDisplayComponentLogic', () => {
 
       await waitFor(() => {
         expect(mockSetItinerary).toHaveBeenCalledWith(MOCK_ITINERARY);
+      });
+      expect(mockSetSavedTrip).toHaveBeenCalledWith({
+        id: 'trip-456',
+        itinerary: MOCK_ITINERARY,
       });
       expect(mockSetTripDetails).toHaveBeenCalledWith('');
       expect(mockResetTripDetails).toHaveBeenCalledWith({

@@ -1,12 +1,13 @@
 import { useAtom, useAtomValue } from 'jotai';
 import { ReactNode, useCallback } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 
 import LoaderComponent from './components/common/LoaderComponent/LoaderComponent';
 import ModalComponent from './components/common/ModalComponent/ModalComponent';
 import SnackbarComponent from './components/common/SnackbarComponent/SnackbarComponent';
 import NavbarComponent from './components/NavbarComponent/NavbarComponent';
 import {
+  hasTripAtom,
   loaderAtom,
   modalPropsAtom,
   openModalAtom,
@@ -34,6 +35,9 @@ const App = (): ReactNode => {
   }, [setOpenModal]);
 
   const { openLoader, variant } = useAtomValue(loaderAtom);
+  // the trip page pins its actions to the bottom of the screen on mobile
+  const { pathname } = useLocation();
+  const hasTrip = useAtomValue(hasTripAtom);
 
   return (
     <>
@@ -47,6 +51,7 @@ const App = (): ReactNode => {
       />
       <LoaderComponent openLoader={openLoader} variant={variant} />
       <SnackbarComponent
+        aboveActionBar={pathname === '/' && hasTrip}
         description={snackbarDescription}
         openSnackbar={openSnackbar}
         severity={severity}

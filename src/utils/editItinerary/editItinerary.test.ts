@@ -2,6 +2,7 @@ import { TripItinerary } from '../../types/TripItinerary';
 
 import {
   addItem,
+  getFullPeriods,
   moveItem,
   moveItemToPeriod,
   removeItem,
@@ -128,5 +129,19 @@ describe('editItinerary', () => {
   it('leaves other days alone', () => {
     const edited = removeItem(ITINERARY, 'd1', 'a');
     expect(edited.days[1]).toBe(ITINERARY.days[1]);
+  });
+
+  it('finds the times of day that have no room left', () => {
+    expect(
+      getFullPeriods([
+        {
+          id: 's1',
+          period: 'morning',
+          area: '',
+          items: ['a', 'b', 'c', 'd'].map(item),
+        },
+        { id: 's2', period: 'evening', area: '', items: [item('e')] },
+      ])
+    ).toEqual(['morning']);
   });
 });

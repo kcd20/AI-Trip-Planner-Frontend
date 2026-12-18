@@ -1,3 +1,5 @@
+import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
+import BookmarkAddedOutlinedIcon from '@mui/icons-material/BookmarkAddedOutlined';
 import BookmarkBorderIcon from '@mui/icons-material/BookmarkBorder';
 import CheckIcon from '@mui/icons-material/Check';
 import DownloadIcon from '@mui/icons-material/Download';
@@ -6,7 +8,10 @@ import UndoIcon from '@mui/icons-material/Undo';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import ButtonGroup from '@mui/material/ButtonGroup';
 import Card from '@mui/material/Card';
+import Menu from '@mui/material/Menu';
+import MenuItem from '@mui/material/MenuItem';
 import Tooltip from '@mui/material/Tooltip';
 import Typography from '@mui/material/Typography';
 import useMediaQuery from '@mui/material/useMediaQuery';
@@ -188,10 +193,21 @@ interface TripDetailsComponentProps {
 const TripDetailsComponent: FC<TripDetailsComponentProps> = ({
   getMainFormValues,
 }) => {
-  const { isSignedIn, isSaving, tripDetailsRef, saveTrip, loginAndSave } =
-    useTripDetailsComponentLogic({
-      getMainFormValues,
-    });
+  const {
+    isSignedIn,
+    isSaving,
+    tripDetailsRef,
+    saveTrip,
+    isSavedTrip,
+    hasNoChanges,
+    saveChanges,
+    loginAndSave,
+  } = useTripDetailsComponentLogic({
+    getMainFormValues,
+  });
+  const [saveMenuAnchor, setSaveMenuAnchor] = useState<HTMLElement | null>(
+    null
+  );
   const { downloadTripPdf, isDownloading } = useDownloadTripPdf();
   const [isEditing, setIsEditing] = useState(false);
   const { undo, undoLabel } = useItineraryEditor();
@@ -252,6 +268,90 @@ const TripDetailsComponent: FC<TripDetailsComponentProps> = ({
     );
   };
 
+  const saveSx = { height: { xs: 48, md: 44 }, flex: { xs: 1, md: 'none' } };
+  let saveChangesText = 'Save changes';
+  if (isSaving) {
+    saveChangesText = 'Saving…';
+  } else if (hasNoChanges) {
+    saveChangesText = 'Saved';
+  }
+
+  // a trip opened from the saved list updates in place, or saves as a copy
+  const saveButton =
+    isSignedIn && isSavedTrip ? (
+      <>
+        <ButtonGroup
+          aria-label="Save"
+          sx={{ ...saveSx, display: 'flex' }}
+          variant="contained"
+        >
+          <Button
+            disabled={isSaving || hasNoChanges}
+            size="small"
+            startIcon={
+              isDesktop &&
+              (hasNoChanges ? (
+                <BookmarkAddedOutlinedIcon />
+              ) : (
+                <BookmarkBorderIcon />
+              ))
+            }
+            sx={{ flex: 1, whiteSpace: 'nowrap' }}
+            onClick={saveChanges}
+          >
+            {saveChangesText}
+          </Button>
+          <Button
+            aria-controls={saveMenuAnchor ? 'save-options' : undefined}
+            aria-expanded={saveMenuAnchor ? 'true' : undefined}
+            aria-haspopup="menu"
+            aria-label="More ways to save"
+            disabled={isSaving}
+            size="small"
+            sx={{ flex: 'none', px: 0.5, minWidth: 40 }}
+            onClick={(event) => setSaveMenuAnchor(event.currentTarget)}
+          >
+            <ArrowDropDownIcon />
+          </Button>
+        </ButtonGroup>
+        <Menu
+          anchorEl={saveMenuAnchor}
+          // the mobile bar sits at the bottom of the screen, so open upwards
+          anchorOrigin={{
+            vertical: isDesktop ? 'bottom' : 'top',
+            horizontal: 'right',
+          }}
+          id="save-options"
+          open={!!saveMenuAnchor}
+          transformOrigin={{
+            vertical: isDesktop ? 'top' : 'bottom',
+            horizontal: 'right',
+          }}
+          onClose={() => setSaveMenuAnchor(null)}
+        >
+          <MenuItem
+            onClick={() => {
+              setSaveMenuAnchor(null);
+              saveTrip();
+            }}
+          >
+            Save as new trip
+          </MenuItem>
+        </Menu>
+      </>
+    ) : (
+      <Button
+        disabled={isSaving}
+        size="small"
+        startIcon={isDesktop ? <BookmarkBorderIcon /> : undefined}
+        sx={saveSx}
+        variant="contained"
+        onClick={isSignedIn ? saveTrip : loginAndSave}
+      >
+        {isSaving ? 'Saving…' : saveButtonText}
+      </Button>
+    );
+
   const actions = (
     <Box
       sx={{
@@ -300,16 +400,7 @@ const TripDetailsComponent: FC<TripDetailsComponentProps> = ({
           {isDesktop ? 'Download PDF' : 'PDF'}
         </Button>
       )}
-      <Button
-        disabled={isSaving}
-        size="small"
-        startIcon={isDesktop ? <BookmarkBorderIcon /> : undefined}
-        sx={{ height: { xs: 48, md: 44 }, flex: { xs: 1, md: 'none' } }}
-        variant="contained"
-        onClick={isSignedIn ? saveTrip : loginAndSave}
-      >
-        {isSaving ? 'Saving…' : saveButtonText}
-      </Button>
+      {saveButton}
     </Box>
   );
 

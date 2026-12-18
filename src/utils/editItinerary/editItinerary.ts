@@ -13,6 +13,15 @@ import {
 
 export const PERIOD_ORDER: SlotPeriod[] = ['morning', 'afternoon', 'evening'];
 
+/** the most places a part of the day can hold; the server allows no more */
+export const MAX_ITEMS_PER_PERIOD = 4;
+
+/** the parts of the day with no room for another place */
+export const getFullPeriods = (slots: TripSlot[]): SlotPeriod[] =>
+  slots
+    .filter((slot) => slot.items.length >= MAX_ITEMS_PER_PERIOD)
+    .map((slot) => slot.period);
+
 export interface ItemDraft {
   place: string;
   note: string;
