@@ -1,5 +1,5 @@
 import { useAtom, useAtomValue } from 'jotai';
-import { ReactNode, useCallback } from 'react';
+import { ReactNode, useCallback, useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 
 import LoaderComponent from './components/common/LoaderComponent/LoaderComponent';
@@ -8,6 +8,7 @@ import SnackbarComponent from './components/common/SnackbarComponent/SnackbarCom
 import NavbarComponent from './components/NavbarComponent/NavbarComponent';
 import {
   hasTripAtom,
+  hasUnsavedChangesAtom,
   loaderAtom,
   modalPropsAtom,
   openModalAtom,
@@ -28,6 +29,7 @@ const App = (): ReactNode => {
   const {
     description: modalDescription,
     actionText,
+    proceedText,
     proceedAction,
   } = modalProps;
   const closeModal = useCallback(() => {
@@ -39,6 +41,19 @@ const App = (): ReactNode => {
   const { pathname } = useLocation();
   const hasTrip = useAtomValue(hasTripAtom);
 
+  // reloading or closing the tab would lose unsaved itinerary changes
+  const hasUnsavedChanges = useAtomValue(hasUnsavedChangesAtom);
+  useEffect(() => {
+    if (!hasUnsavedChanges) {
+      return undefined;
+    }
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [hasUnsavedChanges]);
+
   return (
     <>
       <NavbarComponent />
@@ -48,6 +63,7 @@ const App = (): ReactNode => {
         description={modalDescription}
         openModal={openModal}
         proceedAction={proceedAction}
+        proceedText={proceedText}
       />
       <LoaderComponent openLoader={openLoader} variant={variant} />
       <SnackbarComponent

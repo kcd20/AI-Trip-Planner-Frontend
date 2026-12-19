@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { AxiosError, AxiosHeaders } from 'axios';
 import dayjs from 'dayjs';
-import { useAtom, useAtomValue } from 'jotai';
+import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { useFormContext } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -33,12 +33,14 @@ describe('useTripDetailsComponentLogic', () => {
   const mockPostSaveTrip = vi.fn();
   const mockOpenSnackbar = vi.fn();
   const mockSetSavedTrip = vi.fn();
+  const mockSetCleanItinerary = vi.fn();
   const mockInvalidateQueries = vi.fn();
 
   beforeEach(() => {
     vi.clearAllMocks();
 
     (useAtom as any).mockReturnValue([null, mockSetSavedTrip]);
+    (useSetAtom as any).mockReturnValue(mockSetCleanItinerary);
     (useQueryClient as any).mockReturnValue({
       invalidateQueries: mockInvalidateQueries,
     });
@@ -277,6 +279,8 @@ describe('useTripDetailsComponentLogic', () => {
         id: 'trip-1',
         itinerary: editedItinerary,
       });
+      // nothing left unsaved
+      expect(mockSetCleanItinerary).toHaveBeenCalledWith(editedItinerary);
       expect(mockInvalidateQueries).toHaveBeenCalledWith({
         queryKey: ['savedTrips'],
       });

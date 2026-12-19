@@ -10,6 +10,7 @@ import {
   savedTripAtom,
   tripDetailsAtom,
 } from '../../store/atoms';
+import useConfirmDiscardChanges from '../useConfirmDiscardChanges/useConfirmDiscardChanges';
 
 interface UseNavbarComponentLogicReturnInterface {
   isSignedIn: boolean;
@@ -25,6 +26,7 @@ const useNavbarComponentLogic = (): UseNavbarComponentLogicReturnInterface => {
   const setItinerary = useSetAtom(itineraryAtom);
   const setSavedTrip = useSetAtom(savedTripAtom);
   const setDisableForm = useSetAtom(disableFormAtom);
+  const confirmDiscardChanges = useConfirmDiscardChanges();
 
   const isOnLoginOrRegisterPage = useMemo(
     () => pathname === '/login' || pathname === '/register',
@@ -32,13 +34,22 @@ const useNavbarComponentLogic = (): UseNavbarComponentLogicReturnInterface => {
   );
 
   const onClickLandingPage = useCallback(() => {
-    sessionStorage.removeItem(PENDING_TRIP_STORAGE_KEY);
-    setDisableForm(false);
-    setTripDetails('');
-    setItinerary(null);
-    setSavedTrip(null);
-    navigate('/');
-  }, [navigate, setDisableForm, setItinerary, setSavedTrip, setTripDetails]);
+    confirmDiscardChanges(() => {
+      sessionStorage.removeItem(PENDING_TRIP_STORAGE_KEY);
+      setDisableForm(false);
+      setTripDetails('');
+      setItinerary(null);
+      setSavedTrip(null);
+      navigate('/');
+    });
+  }, [
+    confirmDiscardChanges,
+    navigate,
+    setDisableForm,
+    setItinerary,
+    setSavedTrip,
+    setTripDetails,
+  ]);
 
   return {
     isSignedIn: isSignedIn || false,

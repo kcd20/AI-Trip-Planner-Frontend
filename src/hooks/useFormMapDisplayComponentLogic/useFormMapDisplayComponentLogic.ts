@@ -1,5 +1,5 @@
 import { useAuth } from '@clerk/clerk-react';
-import { useSetAtom } from 'jotai';
+import { useSetAtom, useStore } from 'jotai';
 import { useCallback, useEffect, useRef } from 'react';
 import { UseFormGetValues, UseFormReset } from 'react-hook-form';
 import { useLocation } from 'react-router-dom';
@@ -9,8 +9,10 @@ import postGenerateTrip from '../../api/postGenerateTrip';
 import { REVIEW_STEP_INDEX } from '../../config/wizard/steps';
 import { TRAVEL_FORM_DEFAULT_VALUES } from '../../constants';
 import {
+  cleanItineraryAtom,
   disableActionsAtom,
   disableFormAtom,
+  hasUnsavedChangesAtom,
   itineraryAtom,
   modalPropsAtom,
   openModalAtom,
@@ -56,9 +58,11 @@ const useFormMapDisplayComponentLogic = ({
   const setDisableForm = useSetAtom(disableFormAtom);
   const setTripDetails = useSetAtom(tripDetailsAtom);
   const setItinerary = useSetAtom(itineraryAtom);
+  const setCleanItinerary = useSetAtom(cleanItineraryAtom);
   const setSavedTrip = useSetAtom(savedTripAtom);
   const setWizardStep = useSetAtom(wizardStepAtom);
   const setWizardMaxStep = useSetAtom(wizardMaxStepAtom);
+  const store = useStore();
 
   const abortControllerRef = useRef<AbortController | null>(null);
 
@@ -74,6 +78,7 @@ const useFormMapDisplayComponentLogic = ({
       );
       setTripDetails('');
       setItinerary(itinerary);
+      setCleanItinerary(itinerary);
       // a new itinerary is a new trip, even if it began as a saved one
       setSavedTrip(null);
       setDisableForm(true);
@@ -96,10 +101,20 @@ const useFormMapDisplayComponentLogic = ({
   useEffect(() => () => abortControllerRef.current?.abort(), []);
 
   const onClickEdit = () => {
+    const hasUnsavedChanges = store.get(hasUnsavedChangesAtom);
     setModalProps({
-      description:
-        'Editing your trip details will remove the generated itinerary.',
-      actionText: 'Proceed to edit?',
+      ...(hasUnsavedChanges
+        ? {
+            description: 'Discard unsaved changes?',
+            actionText:
+              "Editing your trip details will remove the itinerary, including changes you haven't saved.",
+            proceedText: 'Discard and edit',
+          }
+        : {
+            description:
+              'Editing your trip details will remove the generated itinerary.',
+            actionText: 'Proceed to edit?',
+          }),
       proceedAction: () => {
         setItinerary(null);
         setTripDetails('');
@@ -128,6 +143,7 @@ const useFormMapDisplayComponentLogic = ({
         setDisableForm(true);
         // older trips have markdown instead of a structured itinerary
         setItinerary(data.itinerary ?? null);
+        setCleanItinerary(data.itinerary ?? null);
         setTripDetails(data.itinerary ? '' : (data.tripDetails ?? ''));
         setSavedTrip(
           data.itinerary ? { id: data.id, itinerary: data.itinerary } : null
@@ -165,6 +181,7 @@ const useFormMapDisplayComponentLogic = ({
     getToken,
     resetMainForm,
     resetTripDetails,
+    setCleanItinerary,
     setDisableAction,
     setDisableForm,
     setItinerary,

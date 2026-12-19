@@ -1,7 +1,7 @@
 import { useAuth, useUser } from '@clerk/clerk-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
-import { useAtom, useAtomValue } from 'jotai';
+import { useAtom, useAtomValue, useSetAtom } from 'jotai';
 import { RefObject, useEffect, useRef, useState } from 'react';
 import { useFormContext, UseFormGetValues } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
@@ -10,6 +10,7 @@ import postSaveTrip, { postSaveTripReqInterface } from '../../api/postSaveTrip';
 import putUpdateTrip from '../../api/putUpdateTrip';
 import { PENDING_TRIP_STORAGE_KEY } from '../../constants';
 import {
+  cleanItineraryAtom,
   hasTripAtom,
   itineraryAtom,
   savedTripAtom,
@@ -55,6 +56,7 @@ const useTripDetailsComponentLogic = ({
   const itinerary = useAtomValue(itineraryAtom);
   const hasTrip = useAtomValue(hasTripAtom);
   const [savedTrip, setSavedTrip] = useAtom(savedTripAtom);
+  const setCleanItinerary = useSetAtom(cleanItineraryAtom);
   // only structured trips can be updated; older markdown ones save as new
   const isSavedTrip = !!savedTrip && !!itinerary;
 
@@ -109,6 +111,7 @@ const useTripDetailsComponentLogic = ({
     try {
       const token = await getToken();
       await postSaveTrip(buildSaveTripRequest(tripDetailsFormValue), token);
+      setCleanItinerary(itinerary);
       navigate('/trips');
     } catch (error) {
       openSnackbar({
@@ -136,6 +139,7 @@ const useTripDetailsComponentLogic = ({
         token
       );
       setSavedTrip({ id: savedTrip.id, itinerary });
+      setCleanItinerary(itinerary);
       await queryClient.invalidateQueries({ queryKey: ['savedTrips'] });
       openSnackbar({ severity: 'success', description: 'Changes saved.' });
     } catch (error) {
@@ -169,6 +173,8 @@ const useTripDetailsComponentLogic = ({
       PENDING_TRIP_STORAGE_KEY,
       JSON.stringify(buildSaveTripRequest(tripDetailsFormValue))
     );
+    // saved once they've logged in, so nothing is left to lose
+    setCleanItinerary(itinerary);
     navigate('/login');
   };
 

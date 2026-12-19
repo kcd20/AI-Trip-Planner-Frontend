@@ -15,17 +15,20 @@ import TableRow from '@mui/material/TableRow';
 import Typography from '@mui/material/Typography';
 import useMediaQuery from '@mui/material/useMediaQuery';
 import dayjs from 'dayjs';
-import { FC } from 'react';
-import { Link as RouterLink } from 'react-router-dom';
+import { useAtomValue } from 'jotai';
+import { FC, MouseEvent } from 'react';
+import { Link as RouterLink, useNavigate } from 'react-router-dom';
 
 import theme from '../../config/theme';
 import { DATE_DISPLAY_FORMAT } from '../../constants';
+import useConfirmDiscardChanges from '../../hooks/useConfirmDiscardChanges/useConfirmDiscardChanges';
 import useDownloadTripPdf, {
   getTripPdfFileName,
 } from '../../hooks/useDownloadTripPdf/useDownloadTripPdf';
 import useSavedTripsComponentLogic from '../../hooks/useSavedTripsComponentLogic/useSavedTripsComponentLogic';
 import useSavedTripsQuery from '../../hooks/useSavedTripsQuery/useSavedTripsQuery';
 import useSavePendingTrip from '../../hooks/useSavePendingTrip/useSavePendingTrip';
+import { hasUnsavedChangesAtom } from '../../store/atoms';
 import SavedTripsInterface from '../../types/SavedTripsInterface';
 import { profileToFormValues } from '../../utils/buildTripProfile/buildTripProfile';
 import { describeTripStyle } from '../../utils/describeTripAnswers/describeTripAnswers';
@@ -94,6 +97,19 @@ const TripActions: FC<TripActionsProps> = ({
   fullWidthView = false,
 }) => {
   const tripName = trip.destinations.join(', ');
+  const navigate = useNavigate();
+  const hasUnsavedChanges = useAtomValue(hasUnsavedChangesAtom);
+  const confirmDiscardChanges = useConfirmDiscardChanges();
+
+  /** opening a trip replaces the one on the planner page */
+  const onClickView = (event: MouseEvent) => {
+    if (!hasUnsavedChanges) {
+      return;
+    }
+    event.preventDefault();
+    confirmDiscardChanges(() => navigate('/', { state: trip.id }));
+  };
+
   return (
     <Box
       sx={{
@@ -111,6 +127,7 @@ const TripActions: FC<TripActionsProps> = ({
         sx={{ flex: fullWidthView ? 1 : 'none' }}
         to="/"
         variant="outlined"
+        onClick={onClickView}
       >
         View
       </Button>

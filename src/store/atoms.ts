@@ -25,6 +25,8 @@ export const openModalAtom = atom(false);
 export const modalPropsAtom = atom<{
   description: string;
   actionText?: string;
+  /** the confirm button's text; Proceed when left out */
+  proceedText?: string;
   proceedAction: () => void;
 }>({
   description: '',
@@ -47,6 +49,16 @@ export const savedTripAtom = atom<{
   id: string;
   itinerary: TripItinerary;
 } | null>(null);
+/**
+ * The itinerary as it was generated, opened or last saved. Edits and undo
+ * swap the itinerary object, so anything else on screen is unsaved.
+ */
+export const cleanItineraryAtom = atom<TripItinerary | null>(null);
+/** true while the itinerary on screen has changes that aren't saved */
+export const hasUnsavedChangesAtom = atom((get) => {
+  const itinerary = get(itineraryAtom);
+  return itinerary !== null && itinerary !== get(cleanItineraryAtom);
+});
 /** true once there's an itinerary of either kind to show */
 export const hasTripAtom = atom(
   (get) => get(itineraryAtom) !== null || get(tripDetailsAtom) !== ''

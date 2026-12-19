@@ -11,6 +11,8 @@ interface ModalComponentProps {
   openModal: boolean;
   description: string;
   actionText?: string;
+  /** the confirm button's text */
+  proceedText?: string;
   proceedAction: () => void;
   closeModal: () => void;
 }
@@ -19,6 +21,7 @@ const ModalComponent: FC<ModalComponentProps> = ({
   openModal,
   description,
   actionText,
+  proceedText = 'Proceed',
   proceedAction,
   closeModal,
 }) => {
@@ -68,7 +71,7 @@ const ModalComponent: FC<ModalComponentProps> = ({
           onClick={closeModal}
         />
         <ButtonComponent
-          text="Proceed"
+          text={proceedText}
           variant="contained"
           onClick={proceedAction}
         />
