@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -14,7 +15,11 @@ import { vi } from 'vitest';
 
 import { travelFormSchema } from '../../config/formSchema';
 import { TRAVEL_FORM_DEFAULT_VALUES } from '../../constants';
-import { wizardStepAtom } from '../../store/atoms';
+import {
+  modalPropsAtom,
+  openModalAtom,
+  wizardStepAtom,
+} from '../../store/atoms';
 import TravelFormInterface from '../../types/TravelFormInterface';
 
 import WizardComponent from './WizardComponent';
@@ -55,6 +60,27 @@ describe('WizardComponent', () => {
 
   afterEach(() => {
     cleanup();
+  });
+
+  it('asks before Start over clears the answers', async () => {
+    const { store } = setup({ destinations: ['Tokyo'] }, 1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Start over' }));
+
+    // nothing cleared until confirmed
+    expect(store.get(openModalAtom)).toBe(true);
+    expect(heading()).toHaveTextContent('When are you going?');
+    const modal = store.get(modalPropsAtom);
+    expect(modal.description).toBe('Clear all your answers?');
+    expect(modal.proceedText).toBe('Start over');
+
+    act(() => modal.proceedAction());
+
+    expect(store.get(openModalAtom)).toBe(false);
+    await waitFor(() =>
+      expect(heading()).toHaveTextContent('Where do you want to go?')
+    );
+    expect(store.get(wizardStepAtom)).toBe(0);
   });
 
   it('needs a prefecture before moving on', async () => {

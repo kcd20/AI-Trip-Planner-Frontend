@@ -5,14 +5,18 @@ import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import LinearProgress from '@mui/material/LinearProgress';
 import Typography from '@mui/material/Typography';
-import { useAtomValue } from 'jotai';
+import { useAtomValue, useSetAtom } from 'jotai';
 import { FC, FormEvent, ReactNode } from 'react';
 import { UseFormHandleSubmit } from 'react-hook-form';
 
 import { COLORS } from '../../config/theme';
 import { WIZARD_STEPS, WizardStepId } from '../../config/wizard/steps';
 import useWizardSteps from '../../hooks/useWizardSteps/useWizardSteps';
-import { disableActionsAtom } from '../../store/atoms';
+import {
+  disableActionsAtom,
+  modalPropsAtom,
+  openModalAtom,
+} from '../../store/atoms';
 import TravelFormInterface from '../../types/TravelFormInterface';
 
 import FlightsStep from './steps/FlightsStep';
@@ -47,6 +51,23 @@ const WizardComponent: FC<WizardComponentProps> = ({
     startOver,
     goToFirstError,
   } = useWizardSteps();
+
+  const setOpenModal = useSetAtom(openModalAtom);
+  const setModalProps = useSetAtom(modalPropsAtom);
+
+  /** clears every answer, so it asks first */
+  const onClickStartOver = () => {
+    setModalProps({
+      description: 'Clear all your answers?',
+      actionText: 'You will go back to the first step with nothing filled in.',
+      proceedText: 'Start over',
+      proceedAction: () => {
+        setOpenModal(false);
+        startOver();
+      },
+    });
+    setOpenModal(true);
+  };
 
   const stepContent: Record<WizardStepId, ReactNode> = {
     where: <WhereStep />,
@@ -173,7 +194,7 @@ const WizardComponent: FC<WizardComponentProps> = ({
                 '&:hover': { color: 'text.primary' },
               }}
               variant="text"
-              onClick={startOver}
+              onClick={onClickStartOver}
             >
               Start over
             </Button>
