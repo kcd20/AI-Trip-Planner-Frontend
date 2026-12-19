@@ -3,6 +3,7 @@ import ButtonBase from '@mui/material/ButtonBase';
 import Tooltip from '@mui/material/Tooltip';
 import { FC } from 'react';
 
+import PREFECTURE_HIGHLIGHTS from '../../config/prefectureHighlights';
 import {
   PREFECTURE_TILES,
   PrefectureTile,
@@ -60,6 +61,44 @@ const getHoverSx = (isSelected: boolean, isPopular: boolean) => {
     boxShadow: `inset 0 0 0 2px ${COLORS.indigo}`,
   };
 };
+
+/** name, what it's known for, and what a click does */
+const TileHint: FC<{
+  name: string;
+  isPopular: boolean;
+  isSelected: boolean;
+}> = ({ name, isPopular, isSelected }) => (
+  <Box sx={{ display: 'grid', gap: 0.5, py: 0.25 }}>
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+      <Box component="span" sx={{ fontWeight: 700, fontSize: 14 }}>
+        {name}
+      </Box>
+      {isPopular && (
+        <Box
+          component="span"
+          sx={{
+            px: 0.75,
+            borderRadius: 1,
+            bgcolor: 'rgba(255,255,255,.16)',
+            fontSize: 10,
+            fontWeight: 700,
+            letterSpacing: '.06em',
+            textTransform: 'uppercase',
+            lineHeight: '18px',
+          }}
+        >
+          Popular
+        </Box>
+      )}
+    </Box>
+    {PREFECTURE_HIGHLIGHTS[name] && (
+      <Box component="span">{PREFECTURE_HIGHLIGHTS[name]}</Box>
+    )}
+    <Box component="span" sx={{ opacity: 0.7, fontSize: 12 }}>
+      {isSelected ? 'Click to remove' : 'Click to add'}
+    </Box>
+  </Box>
+);
 
 const getGridPosition = ({
   column,
@@ -124,13 +163,6 @@ const TileMapComponent: FC<TileMapComponentProps> = ({
       {PREFECTURE_TILES.map((tile) => {
         const isSelected = selected.includes(tile.name);
         const isPopular = popular.includes(tile.name);
-        const hint = [
-          tile.name,
-          isPopular ? 'popular' : '',
-          isSelected ? 'click to remove' : 'click to add',
-        ]
-          .filter(Boolean)
-          .join(' · ');
 
         return (
           <Tooltip
@@ -139,7 +171,22 @@ const TileMapComponent: FC<TileMapComponentProps> = ({
             disableInteractive
             enterDelay={150}
             placement="top"
-            title={isInteractive ? hint : ''}
+            slotProps={{
+              tooltip: {
+                sx: { maxWidth: 260, fontSize: 13, lineHeight: 1.45 },
+              },
+            }}
+            title={
+              isInteractive ? (
+                <TileHint
+                  isPopular={isPopular}
+                  isSelected={isSelected}
+                  name={tile.name}
+                />
+              ) : (
+                ''
+              )
+            }
           >
             <ButtonBase
               aria-label={tile.name}

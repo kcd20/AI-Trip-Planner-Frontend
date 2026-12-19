@@ -29,6 +29,17 @@ describe('TileMapComponent', () => {
     expect(onToggle).toHaveBeenCalledWith('Nara');
   });
 
+  it('says what a prefecture is known for on hover', async () => {
+    render(<TileMapComponent selected={['Nara']} onToggle={vi.fn()} />);
+
+    fireEvent.mouseOver(screen.getByRole('button', { name: 'Kyoto' }));
+    const tooltip = await screen.findByRole('tooltip');
+    expect(tooltip).toHaveTextContent('Kyoto');
+    expect(tooltip).toHaveTextContent('Popular');
+    expect(tooltip).toHaveTextContent('Fushimi Inari');
+    expect(tooltip).toHaveTextContent('Click to add');
+  });
+
   it('cannot be clicked while disabled', () => {
     render(<TileMapComponent disabled selected={[]} onToggle={vi.fn()} />);
 
