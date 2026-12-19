@@ -24,7 +24,7 @@ const SnackbarComponent: FC<SnackbarComponentProps> = ({
   severity,
   onClose,
   aboveActionBar = false,
-}): JSX.Element => {
+}) => {
   return (
     <Box>
       <Snackbar
