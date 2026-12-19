@@ -11,6 +11,7 @@ import {
 } from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
 import { FormProvider, useForm } from 'react-hook-form';
+import { MemoryRouter } from 'react-router-dom';
 import { vi } from 'vitest';
 
 import { travelFormSchema } from '../../config/formSchema';
@@ -36,14 +37,16 @@ const setup = (values: Partial<TravelFormInterface> = {}, step = 0) => {
       resolver: zodResolver(travelFormSchema),
     });
     return (
-      <Provider store={store}>
-        <FormProvider {...methods}>
-          <WizardComponent
-            handleSubmit={methods.handleSubmit}
-            onGenerate={onGenerate}
-          />
-        </FormProvider>
-      </Provider>
+      <MemoryRouter>
+        <Provider store={store}>
+          <FormProvider {...methods}>
+            <WizardComponent
+              handleSubmit={methods.handleSubmit}
+              onGenerate={onGenerate}
+            />
+          </FormProvider>
+        </Provider>
+      </MemoryRouter>
     );
   };
   render(<Page />);

@@ -1,7 +1,9 @@
 import Box from '@mui/material/Box';
+import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
 import { FC } from 'react';
 import { useWatch } from 'react-hook-form';
+import { Link as RouterLink } from 'react-router-dom';
 
 import { isAsked } from '../../../config/wizard/conditions';
 import {
@@ -87,6 +89,12 @@ const DayTripQuestions: FC = () => {
 const WhereStep: FC = () => (
   <>
     <DestinationsField />
+    <Typography color="text.secondary" sx={{ mt: -1.5 }} variant="body2">
+      Not sure where to go?{' '}
+      <Link component={RouterLink} to="/prefectures">
+        Explore the prefectures
+      </Link>
+    </Typography>
     <MapPreview />
     <DayTripQuestions />
   </>

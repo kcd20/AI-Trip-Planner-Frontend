@@ -3,7 +3,7 @@ import ButtonBase from '@mui/material/ButtonBase';
 import Tooltip from '@mui/material/Tooltip';
 import { FC } from 'react';
 
-import PREFECTURE_HIGHLIGHTS from '../../config/prefectureHighlights';
+import PREFECTURE_GUIDE from '../../config/prefectureGuide';
 import {
   PREFECTURE_TILES,
   PrefectureTile,
@@ -31,6 +31,8 @@ interface TileMapComponentProps {
   onToggle?: (prefecture: string) => void;
   popular?: string[];
   disabled?: boolean;
+  /** what a click does, in the tooltip; add or remove when left out */
+  clickHint?: string;
 }
 
 const getTileColors = (isSelected: boolean, isPopular: boolean) => {
@@ -67,7 +69,8 @@ const TileHint: FC<{
   name: string;
   isPopular: boolean;
   isSelected: boolean;
-}> = ({ name, isPopular, isSelected }) => (
+  clickHint?: string;
+}> = ({ name, isPopular, isSelected, clickHint }) => (
   <Box sx={{ display: 'grid', gap: 0.5, py: 0.25 }}>
     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
       <Box component="span" sx={{ fontWeight: 700, fontSize: 14 }}>
@@ -91,11 +94,11 @@ const TileHint: FC<{
         </Box>
       )}
     </Box>
-    {PREFECTURE_HIGHLIGHTS[name] && (
-      <Box component="span">{PREFECTURE_HIGHLIGHTS[name]}</Box>
+    {PREFECTURE_GUIDE[name] && (
+      <Box component="span">{PREFECTURE_GUIDE[name].highlight}</Box>
     )}
     <Box component="span" sx={{ opacity: 0.7, fontSize: 12 }}>
-      {isSelected ? 'Click to remove' : 'Click to add'}
+      {clickHint ?? (isSelected ? 'Click to remove' : 'Click to add')}
     </Box>
   </Box>
 );
@@ -116,6 +119,7 @@ const TileMapComponent: FC<TileMapComponentProps> = ({
   onToggle,
   popular = POPULAR_PREFECTURES,
   disabled = false,
+  clickHint,
 }) => {
   const { width, height, gap, radius } = DIMENSIONS[size];
   const isInteractive = size === 'full' && !!onToggle && !disabled;
@@ -179,6 +183,7 @@ const TileMapComponent: FC<TileMapComponentProps> = ({
             title={
               isInteractive ? (
                 <TileHint
+                  clickHint={clickHint}
                   isPopular={isPopular}
                   isSelected={isSelected}
                   name={tile.name}

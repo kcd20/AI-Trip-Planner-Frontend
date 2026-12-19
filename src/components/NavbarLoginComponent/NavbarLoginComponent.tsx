@@ -14,6 +14,7 @@ const NavbarLoginComponent: FC = () => {
   const {
     onClickLogin,
     onClickSavedTrips,
+    onClickExplore,
     anchorEl,
     open,
     handleClick,
@@ -68,6 +69,15 @@ const NavbarLoginComponent: FC = () => {
           transformOrigin={{ vertical: 'top', horizontal: 'right' }}
           onClose={handleClose}
         >
+          <MenuItem
+            sx={{ minHeight: 48 }}
+            onClick={() => {
+              onClickExplore();
+              handleClose();
+            }}
+          >
+            Explore prefectures
+          </MenuItem>
           {isSignedIn
             ? [
                 <MenuItem

@@ -12,6 +12,9 @@ const SavedTripsPage = lazy(
   () => import('../pages/SavedTripsPage/SavedTripsPage')
 );
 const LoginPage = lazy(() => import('../pages/LoginPage/LoginPage'));
+const PrefecturesPage = lazy(
+  () => import('../pages/PrefecturesPage/PrefecturesPage')
+);
 const RegisterPage = lazy(() => import('../pages/RegisterPage/RegisterPage'));
 
 const Router = createBrowserRouter([
@@ -40,6 +43,14 @@ const Router = createBrowserRouter([
         element: (
           <Suspense fallback={<LoaderComponent openLoader variant="spin" />}>
             <RegisterPage />
+          </Suspense>
+        ),
+      },
+      {
+        path: 'prefectures',
+        element: (
+          <Suspense fallback={<LoaderComponent openLoader variant="spin" />}>
+            <PrefecturesPage />
           </Suspense>
         ),
       },

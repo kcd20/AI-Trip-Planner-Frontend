@@ -8,6 +8,7 @@ import { disableActionsAtom } from '../../store/atoms';
 interface useNavbarLoginComponentLogicReturnInterface {
   onClickLogin: () => void;
   onClickSavedTrips: () => void;
+  onClickExplore: () => void;
   anchorEl: HTMLElement | null;
   open: boolean;
   handleClick: (event: React.MouseEvent<HTMLButtonElement>) => void;
@@ -25,6 +26,10 @@ const useNavbarLoginComponentLogic =
 
     const onClickSavedTrips = useCallback(() => {
       navigate('/trips');
+    }, [navigate]);
+
+    const onClickExplore = useCallback(() => {
+      navigate('/prefectures');
     }, [navigate]);
 
     const onClickLogin = useCallback(() => {
@@ -46,6 +51,7 @@ const useNavbarLoginComponentLogic =
     return {
       onClickLogin,
       onClickSavedTrips,
+      onClickExplore,
       anchorEl,
       open,
       handleClick,

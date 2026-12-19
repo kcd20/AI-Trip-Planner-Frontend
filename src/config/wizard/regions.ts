@@ -55,3 +55,16 @@ export const getPrefectureRegion = (prefecture: string): Region | undefined =>
   (Object.keys(REGION_PREFECTURES) as Region[]).find((region) =>
     REGION_PREFECTURES[region].includes(prefecture)
   );
+
+/** regions from north to south, with their names, e.g. for the Explore page */
+export const REGIONS: { region: Region; label: string }[] = [
+  { region: 'hokkaido', label: 'Hokkaido' },
+  { region: 'tohoku', label: 'Tohoku' },
+  { region: 'kanto', label: 'Kanto' },
+  { region: 'chubu', label: 'Chubu' },
+  { region: 'kansai', label: 'Kansai' },
+  { region: 'chugoku', label: 'Chugoku' },
+  { region: 'shikoku', label: 'Shikoku' },
+  { region: 'kyushu', label: 'Kyushu' },
+  { region: 'okinawa', label: 'Okinawa' },
+];
