@@ -1,3 +1,5 @@
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import RestartAltIcon from '@mui/icons-material/RestartAlt';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
@@ -7,6 +9,7 @@ import { useAtomValue } from 'jotai';
 import { FC, FormEvent, ReactNode } from 'react';
 import { UseFormHandleSubmit } from 'react-hook-form';
 
+import { COLORS } from '../../config/theme';
 import { WIZARD_STEPS, WizardStepId } from '../../config/wizard/steps';
 import useWizardSteps from '../../hooks/useWizardSteps/useWizardSteps';
 import { disableActionsAtom } from '../../store/atoms';
@@ -120,13 +123,30 @@ const WizardComponent: FC<WizardComponentProps> = ({
           }}
         >
           {stepIndex > 0 && (
-            <Button disabled={isGenerating} variant="text" onClick={goBack}>
+            <Button
+              disabled={isGenerating}
+              size="large"
+              startIcon={<ArrowBackIcon />}
+              sx={{ px: { xs: 2, sm: 2.5 } }}
+              variant="outlined"
+              onClick={goBack}
+            >
               Back
             </Button>
           )}
           <Box sx={{ flex: 1 }} />
           {step.optional && (
-            <Button disabled={isGenerating} variant="text" onClick={skip}>
+            <Button
+              disabled={isGenerating}
+              size="large"
+              sx={{
+                px: { xs: 2, sm: 2.5 },
+                bgcolor: COLORS.indigoLight,
+                '&:hover': { bgcolor: COLORS.nezumi },
+              }}
+              variant="text"
+              onClick={skip}
+            >
               Skip
             </Button>
           )}
@@ -140,16 +160,24 @@ const WizardComponent: FC<WizardComponentProps> = ({
             {isReview ? 'Generate trip' : 'Next'}
           </Button>
         </Box>
+        {/* set apart: it clears every answer, unlike moving between steps */}
         {stepIndex > 0 && (
-          <Button
-            disabled={isGenerating}
-            size="small"
-            sx={{ justifySelf: 'start', color: 'text.secondary' }}
-            variant="text"
-            onClick={startOver}
-          >
-            Start over
-          </Button>
+          <Box sx={{ borderTop: 1, borderColor: 'divider', pt: 1.5 }}>
+            <Button
+              disabled={isGenerating}
+              size="small"
+              startIcon={<RestartAltIcon />}
+              sx={{
+                color: 'text.secondary',
+                ml: -1,
+                '&:hover': { color: 'text.primary' },
+              }}
+              variant="text"
+              onClick={startOver}
+            >
+              Start over
+            </Button>
+          </Box>
         )}
       </Box>
     </Card>
