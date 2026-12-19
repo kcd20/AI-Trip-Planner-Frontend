@@ -370,7 +370,9 @@ const TripDetailsComponent: FC<TripDetailsComponentProps> = ({
       sx={{
         display: 'flex',
         gap: 1,
-        flex: { xs: 1, md: 'none' },
+        // on desktop a full row under the title: editing on the left,
+        // PDF and save on the right
+        flex: { xs: 1, md: '1 1 100%' },
         flexWrap: { md: 'wrap' },
       }}
     >
@@ -406,7 +408,7 @@ const TripDetailsComponent: FC<TripDetailsComponentProps> = ({
           disabled={isDownloading || !itineraryText.trim()}
           size="small"
           startIcon={<DownloadIcon />}
-          sx={{ height: { xs: 48, md: 44 } }}
+          sx={{ height: { xs: 48, md: 44 }, ml: { md: 'auto' } }}
           variant="outlined"
           onClick={onClickDownload}
         >
