@@ -145,8 +145,8 @@ const GeneratingTripComponent: FC<GeneratingTripComponentProps> = ({
         </Box>
         <Box
           sx={{
+            // matches the itinerary column, which fills the row
             flex: '999 1 560px',
-            maxWidth: 780,
             minWidth: 0,
             display: 'grid',
             gap: 2.5,
