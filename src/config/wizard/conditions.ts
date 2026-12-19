@@ -1,5 +1,6 @@
 import TravelFormInterface from '../../types/TravelFormInterface';
 
+import { getDayTrips } from './dayTrips';
 import { MonthPart, NOT_SURE } from './options';
 import {
   getAutumnLeavesDestinations,
@@ -69,6 +70,10 @@ export const FOLLOW_UP_RULES = {
   usj: (answers: Answers) =>
     hasInterest(answers, 'themeParks') && hasDestination(answers, 'Osaka'),
   railPass: (answers: Answers) => answers.transport === 'pass',
+  dayTrips: (answers: Answers) => (answers.destinations ?? []).length > 0,
+  dayTripPicks: (answers: Answers) =>
+    answers.dayTrips === 'yes' &&
+    getDayTrips(answers.destinations ?? []).length > 0,
 } satisfies Partial<Record<keyof TravelFormInterface, (a: Answers) => boolean>>;
 
 export type FollowUpField = keyof typeof FOLLOW_UP_RULES;

@@ -70,6 +70,10 @@ export const travelFormSchema = z.object({
   // wizard: getting around
   transport: z.string().optional(),
   railPass: z.string().optional(),
+
+  // wizard: day trips, asked with the prefectures
+  dayTrips: z.string().optional(),
+  dayTripPicks: z.array(z.string()).max(3, 'Pick up to 3.').optional(),
 });
 
 export type TravelForm = z.infer<typeof travelFormSchema>;

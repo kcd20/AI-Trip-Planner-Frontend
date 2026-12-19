@@ -14,12 +14,24 @@ const itineraryToMarkdown = ({
 }: TripItinerary): string => {
   const sections = [overview.trim()];
 
-  days.forEach(({ dayNumber, prefecture, title, slots }) => {
-    const lines = [`### Day ${dayNumber}: ${prefecture} – ${title}`];
-    slots.forEach(({ period, area, items }) => {
-      lines.push('', `#### ${PERIOD_LABELS[period]} · ${area}`);
-      items.forEach(({ place, note }) => {
-        lines.push(`- **${place}** – ${note}`);
+  days.forEach(({ dayNumber, prefecture, dayTrip, title, slots }) => {
+    const where = dayTrip ? `Day trip to ${dayTrip}` : prefecture;
+    const lines = [`### Day ${dayNumber}: ${where} – ${title}`];
+    slots.forEach(({ period, area, travel, items }) => {
+      lines.push(
+        '',
+        area
+          ? `#### ${PERIOD_LABELS[period]} · ${area}`
+          : `#### ${PERIOD_LABELS[period]}`
+      );
+      if (travel) {
+        lines.push(`Getting there: ${travel}`, '');
+      }
+      items.forEach(({ place, note, station }) => {
+        const details = [note, station && `Station: ${station}`]
+          .filter(Boolean)
+          .join(' · ');
+        lines.push(details ? `- **${place}** – ${details}` : `- **${place}**`);
       });
     });
     sections.push(lines.join('\n'));

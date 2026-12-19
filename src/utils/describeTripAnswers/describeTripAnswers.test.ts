@@ -5,6 +5,7 @@ import {
   describeInterests,
   describeTripStyle,
   describeWhen,
+  describeWhere,
   describeWho,
 } from './describeTripAnswers';
 
@@ -14,6 +15,25 @@ const answers = (values: object) => ({
 });
 
 describe('describeTripAnswers', () => {
+  it('describes where, with day trips', () => {
+    expect(describeWhere(answers({ destinations: ['Tokyo'] }))).toBe('Tokyo');
+    expect(
+      describeWhere(answers({ destinations: ['Tokyo'], dayTrips: 'no' }))
+    ).toBe('Tokyo · No day trips');
+    expect(
+      describeWhere(answers({ destinations: ['Tokyo'], dayTrips: 'yes' }))
+    ).toBe('Tokyo · Day trips');
+    expect(
+      describeWhere(
+        answers({
+          destinations: ['Tokyo', 'Kyoto'],
+          dayTrips: 'yes',
+          dayTripPicks: ['nara', 'kamakura'],
+        })
+      )
+    ).toBe('Tokyo, Kyoto · Day trips: Nara, Kamakura');
+  });
+
   it('describes when', () => {
     expect(
       describeWhen(answers({ travelMonth: 'unsure', lengthOfTrip: '1' }))

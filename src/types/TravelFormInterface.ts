@@ -6,6 +6,10 @@ import { Dayjs } from 'dayjs';
  */
 interface TravelFormInterface {
   destinations: string[];
+  /** yes | no, asked once prefectures are picked */
+  dayTrips?: string;
+  /** DAY_TRIPS ids, up to 3 */
+  dayTripPicks?: string[];
   lengthOfTrip: string;
   arrivalAirport?: string;
   departureAirport?: string;

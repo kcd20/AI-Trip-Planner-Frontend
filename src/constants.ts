@@ -102,6 +102,8 @@ export const TRAVEL_FORM_DEFAULT_VALUES: TravelFormInterface = {
   usj: '',
   transport: '',
   railPass: '',
+  dayTrips: '',
+  dayTripPicks: [],
 };
 
 export const LOGIN_FORM_DEFAULT_VALUES = {

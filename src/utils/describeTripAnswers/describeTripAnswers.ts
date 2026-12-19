@@ -1,4 +1,5 @@
 import { getTravelTime, isAsked } from '../../config/wizard/conditions';
+import { getDayTrip } from '../../config/wizard/dayTrips';
 import {
   DIET_OPTIONS,
   DISNEY_OPTIONS,
@@ -97,6 +98,22 @@ export const describeInterests = (answers: Answers): string | undefined => {
     !!disney && disney !== 'Neither' && `Disney: ${disney}`,
     isAsked('usj', answers) && answers.usj === 'yes' && 'Universal Studios',
   ]);
+};
+
+/** e.g. "Tokyo, Kyoto · Day trips: Nara, Kamakura" */
+export const describeWhere = (answers: Answers): string | undefined => {
+  let dayTrips: string | undefined;
+  if (isAsked('dayTrips', answers) && answers.dayTrips === 'no') {
+    dayTrips = 'No day trips';
+  } else if (isAsked('dayTrips', answers) && answers.dayTrips === 'yes') {
+    const picks = isAsked('dayTripPicks', answers)
+      ? (answers.dayTripPicks ?? [])
+          .map((id) => getDayTrip(id)?.name)
+          .filter(Boolean)
+      : [];
+    dayTrips = picks.length ? `Day trips: ${picks.join(', ')}` : 'Day trips';
+  }
+  return join([answers.destinations?.join(', '), dayTrips]);
 };
 
 export const describeTransport = (answers: Answers): string | undefined => {

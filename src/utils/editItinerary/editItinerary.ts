@@ -25,15 +25,18 @@ export const getFullPeriods = (slots: TripSlot[]): SlotPeriod[] =>
 export interface ItemDraft {
   place: string;
   note: string;
+  station?: string;
 }
 
 const newId = (): string =>
   globalThis.crypto?.randomUUID?.() ??
   `item-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
-const tidy = ({ place, note }: ItemDraft): ItemDraft => ({
+const tidy = ({ place, note, station }: ItemDraft): ItemDraft => ({
   place: place.trim(),
   note: note.trim(),
+  // left out rather than blank, as for places the AI suggests without one
+  station: station?.trim() || undefined,
 });
 
 const updateDay = (

@@ -10,6 +10,7 @@ import {
   describeFlights,
   describeInterests,
   describeTransport,
+  describeWhere,
   describeWhen,
   describeWho,
 } from '../../../utils/describeTripAnswers/describeTripAnswers';
@@ -24,7 +25,7 @@ const describeStep = (
 ): string | undefined => {
   switch (id) {
     case 'where':
-      return answers.destinations?.join(', ') || undefined;
+      return describeWhere(answers);
     case 'when':
       return describeWhen(answers);
     case 'who':

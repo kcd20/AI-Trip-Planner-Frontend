@@ -102,6 +102,29 @@ describe('buildTripProfile', () => {
     });
   });
 
+  it('sends day trips by name, only while they apply', () => {
+    const values = {
+      ...TRAVEL_FORM_DEFAULT_VALUES,
+      destinations: ['Kyoto'],
+      lengthOfTrip: '5',
+      travelMonth: 'unsure',
+      dayTrips: 'yes',
+      // kamakura isn't offered from Kyoto, so it's dropped
+      dayTripPicks: ['himeji', 'kamakura', 'nara'],
+    };
+    expect(buildTripProfile(values)).toMatchObject({
+      dayTrips: true,
+      // in the order offered
+      dayTripPicks: ['Nara', 'Himeji Castle'],
+    });
+    expect(buildTripProfile({ ...values, dayTrips: 'no' })).not.toHaveProperty(
+      'dayTripPicks'
+    );
+    expect(buildTripProfile({ ...values, dayTrips: 'no' }).dayTrips).toBe(
+      false
+    );
+  });
+
   it('round-trips a profile through the form', () => {
     const values = {
       ...TRAVEL_FORM_DEFAULT_VALUES,
@@ -117,6 +140,8 @@ describe('buildTripProfile', () => {
       usj: 'yes',
       transport: 'pass',
       railPass: 'kansai-wide',
+      dayTrips: 'yes',
+      dayTripPicks: ['nara', 'kobe'],
     };
 
     expect(profileToFormValues(buildTripProfile(values))).toStrictEqual(values);

@@ -3,6 +3,7 @@ import {
   getTravelTime,
   isAsked,
 } from '../../config/wizard/conditions';
+import { DAY_TRIPS, getDayTrips } from '../../config/wizard/dayTrips';
 import { getRailPass, RAIL_PASSES } from '../../config/wizard/railPasses';
 import { TRAVEL_FORM_DEFAULT_VALUES } from '../../constants';
 import TravelFormInterface from '../../types/TravelFormInterface';
@@ -78,6 +79,15 @@ const buildTripProfile = (values: TravelFormInterface): TripProfile => {
     railPass: asked('railPass')
       ? getRailPass(values.railPass)?.name
       : undefined,
+    dayTrips: asked('dayTrips') ? toBoolean(values.dayTrips) : undefined,
+    // only picks still offered for these prefectures, in the order offered
+    dayTripPicks: asked('dayTripPicks')
+      ? toList(
+          getDayTrips(values.destinations)
+            .filter((trip) => values.dayTripPicks?.includes(trip.id))
+            .map((trip) => trip.name)
+        )
+      : undefined,
   };
 
   // leave unanswered questions out rather than sending undefined keys
@@ -116,6 +126,10 @@ export const profileToFormValues = (
   transport: profile.transport ?? '',
   railPass:
     RAIL_PASSES.find((pass) => pass.name === profile.railPass)?.id ?? '',
+  dayTrips: fromBoolean(profile.dayTrips),
+  dayTripPicks: (profile.dayTripPicks ?? [])
+    .map((name) => DAY_TRIPS.find((trip) => trip.name === name)?.id)
+    .filter((id): id is string => !!id),
 });
 
 export default buildTripProfile;

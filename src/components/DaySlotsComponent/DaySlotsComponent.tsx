@@ -4,6 +4,7 @@ import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import NightsStayOutlinedIcon from '@mui/icons-material/NightsStayOutlined';
 import SwapVertIcon from '@mui/icons-material/SwapVert';
+import TrainOutlinedIcon from '@mui/icons-material/TrainOutlined';
 import WbSunnyOutlinedIcon from '@mui/icons-material/WbSunnyOutlined';
 import WbTwilightOutlinedIcon from '@mui/icons-material/WbTwilightOutlined';
 import Box from '@mui/material/Box';
@@ -48,6 +49,15 @@ const PERIOD_ICONS: Record<SlotPeriod, typeof SvgIcon> = {
   evening: NightsStayOutlinedIcon,
 };
 
+const visuallyHiddenSx = {
+  position: 'absolute',
+  width: 1,
+  height: 1,
+  overflow: 'hidden',
+  clip: 'rect(0 0 0 0)',
+  whiteSpace: 'nowrap',
+} as const;
+
 const actionSx = { width: 36, height: 36, color: 'text.secondary' };
 
 interface ItemRowProps {
@@ -75,7 +85,7 @@ const ItemRow: FC<ItemRowProps> = ({
   const [moveMenuAnchor, setMoveMenuAnchor] = useState<HTMLElement | null>(
     null
   );
-  const { id, place, note, userAdded } = item;
+  const { id, place, note, station, userAdded } = item;
 
   const move = (change: Parameters<typeof edit>[0], label: string) => {
     setMoveMenuAnchor(null);
@@ -86,7 +96,7 @@ const ItemRow: FC<ItemRowProps> = ({
     return (
       <Box component="li" sx={{ listStyle: 'none', ml: -2.75 }}>
         <ItineraryItemFormComponent
-          initial={{ place, note }}
+          initial={{ place, note, station }}
           submitLabel="Save place"
           onCancel={() => setIsFormOpen(false)}
           onSave={(draft) => {
@@ -133,6 +143,30 @@ const ItemRow: FC<ItemRowProps> = ({
                 verticalAlign: 'text-bottom',
               }}
             />
+          )}
+          {station && (
+            <Typography
+              color="text.secondary"
+              component="span"
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 0.5,
+                mt: 0.25,
+              }}
+              variant="body2"
+            >
+              <TrainOutlinedIcon
+                aria-hidden="true"
+                sx={{ fontSize: 16, color: 'secondary.dark' }}
+              />
+              <span>
+                <Box component="span" sx={visuallyHiddenSx}>
+                  Nearest station:{' '}
+                </Box>
+                {station}
+              </span>
+            </Typography>
           )}
         </Box>
         {isEditing && (
@@ -298,7 +332,7 @@ const DaySlotsComponent: FC<DaySlotsComponentProps> = ({
           transition: 'opacity .2s',
         }}
       >
-        {slots.map(({ id, period, area, items }, index) => {
+        {slots.map(({ id, period, area, travel, items }, index) => {
           const Icon = PERIOD_ICONS[period];
           return (
             <Fragment key={id}>
@@ -323,6 +357,30 @@ const DaySlotsComponent: FC<DaySlotsComponentProps> = ({
                     </Box>
                   )}
                 </Typography>
+                {travel && (
+                  <Typography
+                    color="text.secondary"
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      gap: 0.75,
+                      mt: -0.5,
+                      maxWidth: '68ch',
+                    }}
+                    variant="body2"
+                  >
+                    <TrainOutlinedIcon
+                      aria-hidden="true"
+                      sx={{ fontSize: 18, mt: '1px', color: 'secondary.dark' }}
+                    />
+                    <span>
+                      <Box component="span" sx={visuallyHiddenSx}>
+                        Getting there:{' '}
+                      </Box>
+                      {travel}
+                    </span>
+                  </Typography>
+                )}
                 <Box
                   component="ul"
                   sx={{

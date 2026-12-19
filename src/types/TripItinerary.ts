@@ -29,6 +29,10 @@ export interface TripProfile {
   transport?: 'suggest' | 'pass' | 'ic';
   /** the pass's name, e.g. "JR Kansai Area Pass" */
   railPass?: string;
+  /** whether to plan day trips outside the chosen prefectures */
+  dayTrips?: boolean;
+  /** day trips the user wants, by name, e.g. "Nara"; only with dayTrips */
+  dayTripPicks?: string[];
 }
 
 export type SlotPeriod = 'morning' | 'afternoon' | 'evening';
@@ -37,6 +41,8 @@ export interface TripItem {
   id: string;
   place: string;
   note: string;
+  /** nearest station and line, e.g. "Saga-Arashiyama (JR Sagano Line)" */
+  station?: string;
   userAdded: boolean;
 }
 
@@ -45,6 +51,8 @@ export interface TripSlot {
   id: string;
   period: SlotPeriod;
   area: string;
+  /** how to get to this area, e.g. "From Kyoto Station, JR Sagano Line…" */
+  travel?: string;
   items: TripItem[];
 }
 
@@ -52,7 +60,10 @@ export interface TripDay {
   /** e.g. "d1" */
   id: string;
   dayNumber: number;
+  /** where they stay that night */
   prefecture: string;
+  /** set when the day is a day trip, e.g. "Nara" */
+  dayTrip?: string;
   title: string;
   /** 1 to 3, in day order; arrival and departure days often have fewer */
   slots: TripSlot[];

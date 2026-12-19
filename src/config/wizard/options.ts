@@ -63,6 +63,11 @@ export const YES_NO_OPTIONS: ChoiceOption<'yes' | 'no'>[] = [
   { value: 'no', label: 'No' },
 ];
 
+export const DAY_TRIP_OPTIONS: ChoiceOption<'yes' | 'no'>[] = [
+  { value: 'yes', label: 'Yes, plan some' },
+  { value: 'no', label: 'No, stay put' },
+];
+
 export type Interest =
   | 'food'
   | 'history'

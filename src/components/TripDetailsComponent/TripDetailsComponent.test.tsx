@@ -528,6 +528,59 @@ describe('TripDetailsComponent', () => {
       ).toHaveAttribute('aria-disabled', 'true');
     });
 
+    it('shows day trips, how to get there and the nearest stations', () => {
+      const [day1, day2] = STRUCTURED.days;
+      renderComponent('', {
+        ...STRUCTURED,
+        days: [
+          {
+            ...day1,
+            slots: [
+              {
+                ...day1.slots[0],
+                travel: 'Ginza Line to Asakusa, about 15 minutes.',
+                items: [
+                  {
+                    ...day1.slots[0].items[0],
+                    station: 'Asakusa (Ginza Line)',
+                  },
+                ],
+              },
+              day1.slots[1],
+            ],
+          },
+          { ...day2, dayTrip: 'Nara' },
+        ],
+      });
+
+      const [first, second] = screen.getAllByRole('article');
+      expect(first).toHaveTextContent(
+        'Getting there: Ginza Line to Asakusa, about 15 minutes.'
+      );
+      expect(first).toHaveTextContent('Nearest station: Asakusa (Ginza Line)');
+      expect(second).toHaveTextContent('Day trip to Nara');
+      expect(second).toHaveTextContent('from Kyoto');
+      expect(
+        screen.getByRole('navigation', { name: 'Itinerary sections' })
+      ).toHaveTextContent('Day 2 · Nara');
+    });
+
+    it('keeps the nearest station when a place is edited', () => {
+      renderComponent('', STRUCTURED);
+      fireEvent.click(screen.getByRole('button', { name: 'Edit itinerary' }));
+      fireEvent.click(
+        screen.getByRole('button', { name: 'Edit Senso-ji Temple' })
+      );
+      fireEvent.change(
+        screen.getByRole('textbox', { name: 'Nearest station' }),
+        { target: { value: 'Asakusa (Toei Asakusa Line)' } }
+      );
+      fireEvent.click(screen.getByRole('button', { name: 'Save place' }));
+
+      const [day1] = screen.getAllByRole('article');
+      expect(day1).toHaveTextContent('Asakusa (Toei Asakusa Line)');
+    });
+
     describe('changing a day with AI', () => {
       const openRefineForm = () => {
         renderComponent('', STRUCTURED);

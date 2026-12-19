@@ -27,7 +27,7 @@ export const WIZARD_STEPS: WizardStep[] = [
     title: 'Where do you want to go?',
     hint: 'Pick one or more prefectures.',
     optional: false,
-    fields: ['destinations'],
+    fields: ['destinations', 'dayTrips', 'dayTripPicks'],
   },
   {
     id: 'when',

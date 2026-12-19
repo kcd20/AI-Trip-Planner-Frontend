@@ -14,6 +14,7 @@ import { PERIOD_LABELS } from '../../utils/itineraryToMarkdown/itineraryToMarkdo
 
 const MAX_PLACE = 120;
 const MAX_NOTE = 300;
+const MAX_STATION = 120;
 
 interface ItineraryItemFormComponentProps {
   /** what the form starts with; empty for a new place */
@@ -38,6 +39,7 @@ const ItineraryItemFormComponent: FC<ItineraryItemFormComponentProps> = ({
 }) => {
   const [place, setPlace] = useState(initial.place);
   const [note, setNote] = useState(initial.note);
+  const [station, setStation] = useState(initial.station ?? '');
   const [period, setPeriod] = useState<SlotPeriod>(initialPeriod ?? 'morning');
   const [showError, setShowError] = useState(false);
   const placeError = place.trim() ? undefined : 'Enter a place or activity.';
@@ -48,7 +50,7 @@ const ItineraryItemFormComponent: FC<ItineraryItemFormComponentProps> = ({
       setShowError(true);
       return;
     }
-    onSave({ place, note }, period);
+    onSave({ place, note, station }, period);
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
@@ -111,6 +113,13 @@ const ItineraryItemFormComponent: FC<ItineraryItemFormComponentProps> = ({
         slotProps={{ htmlInput: { maxLength: MAX_NOTE } }}
         value={note}
         onChange={(event) => setNote(event.target.value)}
+      />
+      <TextField
+        label="Nearest station"
+        placeholder="Optional: e.g. Shinjuku (JR Yamanote Line)"
+        slotProps={{ htmlInput: { maxLength: MAX_STATION } }}
+        value={station}
+        onChange={(event) => setStation(event.target.value)}
       />
       <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1 }}>
         <Button variant="text" onClick={onCancel}>

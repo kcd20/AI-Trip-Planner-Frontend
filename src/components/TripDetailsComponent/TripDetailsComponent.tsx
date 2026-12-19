@@ -80,11 +80,11 @@ const getStructuredNavItems = ({
   const places = days.map(({ prefecture }) => prefecture);
   return [
     ...(overview ? [OVERVIEW_NAV_ITEM] : []),
-    ...days.map(({ id, dayNumber, prefecture, title }) => ({
+    ...days.map(({ id, dayNumber, prefecture, dayTrip, title }) => ({
       id,
       dayNumber,
       label: getDayLabel(prefecture, title, places),
-      shortLabel: `Day ${dayNumber} · ${prefecture}`,
+      shortLabel: `Day ${dayNumber} · ${dayTrip ?? prefecture}`,
     })),
     ...(tips.length
       ? [{ id: 'tips', label: 'Travel tips', shortLabel: 'Tips' }]
@@ -134,10 +134,11 @@ const StructuredItinerary: FC<{
         {overview}
       </Typography>
     )}
-    {days.map(({ id, dayNumber, prefecture, title, slots }) => (
+    {days.map(({ id, dayNumber, prefecture, dayTrip, title, slots }) => (
       <DayCardComponent
         key={id}
         dayNumber={dayNumber}
+        dayTrip={dayTrip}
         id={id}
         place={prefecture}
         title={title}

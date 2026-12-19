@@ -85,6 +85,39 @@ describe('TripPdfComponent', () => {
     expect(container).toHaveTextContent('Page 1 of 2');
   });
 
+  it('shows day trips, how to get there and the nearest stations', () => {
+    const [day] = ITINERARY.days;
+    const { container } = render(
+      <TripPdfComponent
+        {...BASE}
+        itinerary={{
+          ...ITINERARY,
+          days: [
+            {
+              ...day,
+              dayTrip: 'Kamakura',
+              slots: [
+                {
+                  ...day.slots[0],
+                  travel: 'JR Yokosuka Line to Kamakura, about an hour.',
+                  items: [
+                    { ...day.slots[0].items[0], station: 'Kamakura (JR)' },
+                  ],
+                },
+              ],
+            },
+          ],
+        }}
+      />
+    );
+
+    expect(container).toHaveTextContent('Day trip to Kamakura from Tokyo');
+    expect(container).toHaveTextContent(
+      'Getting there: JR Yokosuka Line to Kamakura, about an hour.'
+    );
+    expect(container).toHaveTextContent('Station: Kamakura (JR)');
+  });
+
   it('renders an older markdown itinerary without the markdown symbols', () => {
     const { container } = render(
       <TripPdfComponent

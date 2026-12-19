@@ -17,6 +17,8 @@ interface DayCardComponentProps {
   children?: ReactNode;
   dayNumber?: number;
   place?: string;
+  /** where a day trip goes, shown beside the place they stay */
+  dayTrip?: string;
 }
 
 /** one day of the itinerary, or a closing section such as tips */
@@ -27,6 +29,7 @@ const DayCardComponent: FC<DayCardComponentProps> = ({
   children,
   dayNumber,
   place,
+  dayTrip,
 }) => {
   return (
     <Card
@@ -60,6 +63,24 @@ const DayCardComponent: FC<DayCardComponentProps> = ({
             >
               DAY {dayNumber}
             </Box>
+            {dayTrip && (
+              <Box
+                component="span"
+                sx={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  height: 26,
+                  px: 1.25,
+                  borderRadius: 999,
+                  bgcolor: COLORS.indigoLight,
+                  color: COLORS.indigo,
+                  fontSize: 13,
+                  fontWeight: 700,
+                }}
+              >
+                Day trip to {dayTrip}
+              </Box>
+            )}
             {place && place !== title && (
               <Typography
                 color="text.secondary"
@@ -67,7 +88,7 @@ const DayCardComponent: FC<DayCardComponentProps> = ({
                 sx={{ fontWeight: 700 }}
                 variant="body2"
               >
-                {place}
+                {dayTrip ? `from ${place}` : place}
               </Typography>
             )}
           </Box>

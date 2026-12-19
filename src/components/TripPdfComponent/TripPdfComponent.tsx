@@ -115,6 +115,16 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
   },
   slotItems: { flex: 1, gap: 5 },
+  travel: {
+    lineHeight: BODY_LINE_HEIGHT,
+    fontSize: 8.5,
+    color: COLORS.textSecondary,
+  },
+  station: {
+    marginTop: 1,
+    fontSize: 8.5,
+    color: COLORS.textSecondary,
+  },
   place: { marginBottom: 1, fontFamily: BOLD, fontSize: 10.5 },
   note: {
     lineHeight: BODY_LINE_HEIGHT,
@@ -258,10 +268,16 @@ const SlotRow: FC<{ slot: TripSlot; isLast: boolean }> = ({ slot, isLast }) => (
       {slot.area ? <Text style={styles.slotArea}>{slot.area}</Text> : null}
     </View>
     <View style={styles.slotItems}>
+      {slot.travel ? (
+        <Text style={styles.travel}>Getting there: {slot.travel}</Text>
+      ) : null}
       {slot.items.map((item) => (
         <View key={item.id}>
           <Text style={styles.place}>{item.place}</Text>
           {item.note ? <Text style={styles.note}>{item.note}</Text> : null}
+          {item.station ? (
+            <Text style={styles.station}>Station: {item.station}</Text>
+          ) : null}
         </View>
       ))}
     </View>
@@ -274,7 +290,11 @@ const DaySection: FC<{ day: TripDay }> = ({ day }) => (
     <View minPresenceAhead={90} style={styles.dayHeading} wrap={false}>
       <View style={styles.dayHeader}>
         <Text style={styles.dayBadge}>DAY {day.dayNumber}</Text>
-        <Text style={styles.dayPlace}>{day.prefecture}</Text>
+        <Text style={styles.dayPlace}>
+          {day.dayTrip
+            ? `Day trip to ${day.dayTrip} from ${day.prefecture}`
+            : day.prefecture}
+        </Text>
       </View>
       <Text style={styles.dayTitle}>{day.title}</Text>
     </View>

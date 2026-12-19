@@ -77,6 +77,34 @@ describe('WizardComponent', () => {
     );
   });
 
+  it('asks about day trips once prefectures are picked', async () => {
+    setup({ destinations: ['Kyoto', 'Osaka'] });
+
+    expect(
+      screen.queryByRole('group', { name: 'Any you have in mind?' })
+    ).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, plan some' }));
+
+    const picks = await screen.findByRole('group', {
+      name: 'Any you have in mind?',
+    });
+    // Kyoto and Osaka are already picked, so they aren't day trips
+    expect(
+      within(picks).queryByRole('button', { name: 'Kyoto' })
+    ).not.toBeInTheDocument();
+    ['Nara', 'Kobe', 'Himeji Castle'].forEach((name) =>
+      fireEvent.click(within(picks).getByRole('button', { name }))
+    );
+    expect(
+      within(picks).getByRole('button', { name: 'Mount Koya' })
+    ).toBeDisabled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'No, stay put' }));
+    expect(
+      screen.queryByRole('group', { name: 'Any you have in mind?' })
+    ).not.toBeInTheDocument();
+  });
+
   it('asks for the month and trip length, then moves on', async () => {
     setup({ destinations: ['Hokkaido'] }, 1);
 
