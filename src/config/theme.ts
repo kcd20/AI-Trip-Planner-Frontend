@@ -186,8 +186,11 @@ const theme = createTheme(baseTheme, {
     MuiCssBaseline: {
       styleOverrides: {
         body: { backgroundColor: COLORS.page },
-        a: { color: COLORS.indigo },
-        'a:hover': { color: COLORS.indigoDark },
+        // plain links only: 'a:hover' outranks MUI's single-class button
+        // styles, so it turned a contained Button rendered as a link
+        // (component={RouterLink}) indigo-on-indigo on hover
+        'a:not(.MuiButtonBase-root)': { color: COLORS.indigo },
+        'a:not(.MuiButtonBase-root):hover': { color: COLORS.indigoDark },
       },
     },
     MuiButtonBase: {
