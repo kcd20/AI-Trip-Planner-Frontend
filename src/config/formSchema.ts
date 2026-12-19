@@ -16,6 +16,10 @@ export const travelFormSchema = z.object({
     .nonempty('Length of trip cannot be empty.')
     .refine((val) => !isNaN(Number(val)), 'Please enter a valid number.')
     .refine(
+      (val) => Number.isInteger(Number(val)),
+      'Please enter a whole number of days.'
+    )
+    .refine(
       (val) => Number(val) <= 31,
       'Please enter a number that is 31 or less'
     )

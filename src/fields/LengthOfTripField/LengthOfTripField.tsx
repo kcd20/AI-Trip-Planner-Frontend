@@ -19,6 +19,9 @@ const LengthOfTripField: FC = () => {
     if (Number(input) > 31) {
       return 'Please enter a number that is 31 or less';
     }
+    if (Number(input) > 0 && !Number.isInteger(Number(input))) {
+      return 'Please enter a whole number of days.';
+    }
     if (Number(input) > 0) {
       return true;
     }

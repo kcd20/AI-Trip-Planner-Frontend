@@ -125,6 +125,21 @@ describe('WizardComponent', () => {
     await waitFor(() => expect(heading()).toHaveTextContent('Who’s going?'));
   });
 
+  it('asks for a whole number of days', async () => {
+    setup({ destinations: ['Hokkaido'] }, 1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Not sure yet' }));
+    fireEvent.change(screen.getByRole('textbox', { name: /Trip length/ }), {
+      target: { value: '2.5' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+
+    expect(
+      await screen.findByText('Please enter a whole number of days.')
+    ).toBeInTheDocument();
+    expect(heading()).not.toHaveTextContent('Who’s going?');
+  });
+
   it('asks about cherry blossoms only when the trip is around the season', async () => {
     setup({ destinations: ['Kyoto', 'Hokkaido'] }, 1);
 
