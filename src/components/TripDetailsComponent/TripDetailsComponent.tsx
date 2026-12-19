@@ -60,7 +60,6 @@ const listSx = {
   pl: 2.75,
   display: 'grid',
   gap: 1,
-  maxWidth: '68ch',
 };
 
 const listItemSx = { pl: 0.5, '&::marker': { color: 'secondary.main' } };
@@ -129,7 +128,6 @@ const StructuredItinerary: FC<{
         sx={{
           scrollMarginTop: SECTION_SCROLL_MARGIN,
           px: 0.5,
-          maxWidth: '68ch',
           fontSize: { md: 17 },
           lineHeight: { md: 1.75 },
         }}
@@ -446,8 +444,8 @@ const TripDetailsComponent: FC<TripDetailsComponentProps> = ({
 
       <Box
         sx={{
+          // fills the row beside the section list, lining up with the summary card
           flex: '999 1 560px',
-          maxWidth: { md: hasSections ? 780 : 'none' },
           minWidth: 0,
           display: 'grid',
           // lets the tabs scroll instead of widening the page

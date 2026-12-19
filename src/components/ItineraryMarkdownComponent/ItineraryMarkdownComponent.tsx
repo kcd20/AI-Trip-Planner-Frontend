@@ -89,7 +89,7 @@ const ItineraryMarkdownComponent: FC<ItineraryMarkdownComponentProps> = ({
   markdown,
 }) => {
   return (
-    <Box data-testid="ItineraryMarkdownComponent" sx={{ maxWidth: '68ch' }}>
+    <Box data-testid="ItineraryMarkdownComponent">
       <Markdown components={components}>{markdown}</Markdown>
     </Box>
   );

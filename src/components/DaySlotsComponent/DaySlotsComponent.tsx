@@ -357,7 +357,6 @@ const DaySlotsComponent: FC<DaySlotsComponentProps> = ({
                       alignItems: 'flex-start',
                       gap: 0.75,
                       mt: -0.5,
-                      maxWidth: '68ch',
                     }}
                     variant="body2"
                   >
@@ -380,7 +379,6 @@ const DaySlotsComponent: FC<DaySlotsComponentProps> = ({
                     pl: 2.75,
                     display: 'grid',
                     gap: 1,
-                    maxWidth: isEditing ? 'none' : '68ch',
                   }}
                 >
                   {items.map((item, itemIndex) => (
