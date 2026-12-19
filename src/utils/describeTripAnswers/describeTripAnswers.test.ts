@@ -3,6 +3,7 @@ import { TRAVEL_FORM_DEFAULT_VALUES } from '../../constants';
 import {
   describeFlights,
   describeInterests,
+  describeTravellers,
   describeTripStyle,
   describeWhen,
   describeWhere,
@@ -84,6 +85,27 @@ describe('describeTripAnswers', () => {
         answers({ departureAirport: 'Narita International Airport (NRT)' })
       )
     ).toMatch(/^Depart .*NRT/);
+  });
+
+  it('counts the travellers when it is known', () => {
+    expect(describeTravellers(answers({ groupType: 'solo' }))).toBe(
+      '1 traveller'
+    );
+    expect(describeTravellers(answers({ groupType: 'couple' }))).toBe(
+      '2 travellers'
+    );
+    expect(
+      describeTravellers(answers({ groupType: 'family', groupSize: '5' }))
+    ).toBe('5 travellers');
+    // size not given, or no group chosen
+    expect(
+      describeTravellers(answers({ groupType: 'friends' }))
+    ).toBeUndefined();
+    expect(describeTravellers(answers({}))).toBeUndefined();
+    // a size left over from a group type that doesn't ask for it is ignored
+    expect(
+      describeTravellers(answers({ groupType: 'couple', groupSize: '6' }))
+    ).toBe('2 travellers');
   });
 
   it('sums up the trip style', () => {

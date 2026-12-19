@@ -142,6 +142,18 @@ export const describeFlights = (answers: Answers): string | undefined =>
     describeFlight('Depart', answers.departureAirport, answers.timeOfDeparture),
   ]);
 
+/** e.g. "1 traveller", "4 travellers", or undefined when the number isn't known */
+export const describeTravellers = (answers: Answers): string | undefined => {
+  const fixedSizes: Record<string, number> = { solo: 1, couple: 2 };
+  const count =
+    fixedSizes[answers.groupType ?? ''] ??
+    (isAsked('groupSize', answers) ? Number(answers.groupSize) : 0);
+  if (!count) {
+    return undefined;
+  }
+  return `${count} ${count === 1 ? 'traveller' : 'travellers'}`;
+};
+
 /** a few words about the trip beyond places and days, e.g. for the summary card */
 export const describeTripStyle = (answers: Answers): string[] =>
   [

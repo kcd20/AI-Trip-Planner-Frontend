@@ -31,7 +31,10 @@ import useSavePendingTrip from '../../hooks/useSavePendingTrip/useSavePendingTri
 import { hasUnsavedChangesAtom } from '../../store/atoms';
 import SavedTripsInterface from '../../types/SavedTripsInterface';
 import { profileToFormValues } from '../../utils/buildTripProfile/buildTripProfile';
-import { describeTripStyle } from '../../utils/describeTripAnswers/describeTripAnswers';
+import {
+  describeTravellers,
+  describeTripStyle,
+} from '../../utils/describeTripAnswers/describeTripAnswers';
 import getAirportCode from '../../utils/getAirportCode/getAirportCode';
 
 const formatCreated = (createdOn: string) =>
@@ -175,6 +178,9 @@ const SavedTripsComponent: FC = () => {
         style: trip.profile
           ? describeTripStyle(profileToFormValues(trip.profile))
           : [],
+        travellers: trip.profile
+          ? describeTravellers(profileToFormValues(trip.profile))
+          : undefined,
       },
       getTripPdfFileName(
         trip.destinations,

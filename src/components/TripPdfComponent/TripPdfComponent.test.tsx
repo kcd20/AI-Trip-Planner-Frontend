@@ -67,12 +67,14 @@ describe('TripPdfComponent', () => {
         {...BASE}
         itinerary={ITINERARY}
         style={['Mid May', 'Solo']}
+        travellers="1 traveller"
       />
     );
 
     expect(container).toHaveTextContent('Tokyo, Kyoto & Osaka');
     expect(container).toHaveTextContent('5-day itinerary · Mid May · Solo');
     expect(container).toHaveTextContent('LENGTH5 days');
+    expect(container).toHaveTextContent('TRAVELLERS1 traveller');
     expect(container).toHaveTextContent('ARRIVEHaneda (HND) · 10:30 am');
     // no departure was given
     expect(container).not.toHaveTextContent('DEPART');

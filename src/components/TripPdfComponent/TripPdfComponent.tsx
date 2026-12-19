@@ -333,6 +333,8 @@ export type TripPdfProps = Pick<
   tripDetails?: string;
   /** e.g. ["Mid May", "With older travellers", "Nature & scenery"] */
   style?: string[];
+  /** e.g. "4 travellers"; left out when not known */
+  travellers?: string;
 };
 
 const TripPdfComponent: FC<TripPdfProps> = ({
@@ -345,6 +347,7 @@ const TripPdfComponent: FC<TripPdfProps> = ({
   itinerary,
   tripDetails = '',
   style = [],
+  travellers,
 }) => {
   const title = formatTitle(destinations);
   const facts = [
@@ -352,6 +355,7 @@ const TripPdfComponent: FC<TripPdfProps> = ({
       label: 'LENGTH',
       value: `${lengthOfTrip} ${lengthOfTrip === '1' ? 'day' : 'days'}`,
     },
+    { label: 'TRAVELLERS', value: travellers ?? null },
     { label: 'ARRIVE', value: formatFlight(arrivalAirport, timeOfArrival) },
     {
       label: 'DEPART',

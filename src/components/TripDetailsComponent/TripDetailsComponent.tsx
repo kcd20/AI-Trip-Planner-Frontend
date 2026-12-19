@@ -31,7 +31,10 @@ import { itineraryAtom, tripDetailsAtom } from '../../store/atoms';
 import TravelFormInterface from '../../types/TravelFormInterface';
 import { TripItinerary, TripProfile } from '../../types/TripItinerary';
 import buildTripProfile from '../../utils/buildTripProfile/buildTripProfile';
-import { describeTripStyle } from '../../utils/describeTripAnswers/describeTripAnswers';
+import {
+  describeTravellers,
+  describeTripStyle,
+} from '../../utils/describeTripAnswers/describeTripAnswers';
 import itineraryToMarkdown from '../../utils/itineraryToMarkdown/itineraryToMarkdown';
 import splitItinerary, {
   SplitItinerary,
@@ -272,6 +275,7 @@ const TripDetailsComponent: FC<TripDetailsComponentProps> = ({
         itinerary,
         tripDetails: itinerary ? undefined : itineraryText,
         style: describeTripStyle(values),
+        travellers: describeTravellers(values),
       },
       getTripPdfFileName(values.destinations)
     );
