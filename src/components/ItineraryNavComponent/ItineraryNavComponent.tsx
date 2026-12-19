@@ -6,6 +6,7 @@ import Typography from '@mui/material/Typography';
 import { FC } from 'react';
 
 import { COLORS } from '../../config/theme';
+import visuallyHiddenSx from '../../config/visuallyHiddenSx';
 
 export interface ItineraryNavItem {
   id: string;
@@ -149,16 +150,7 @@ const ItineraryNavComponent: FC<ItineraryNavComponentProps> = ({
                 sx={{ minWidth: 0, overflowWrap: 'anywhere' }}
               >
                 {dayNumber !== undefined && (
-                  <Box
-                    component="span"
-                    sx={{
-                      position: 'absolute',
-                      width: 1,
-                      height: 1,
-                      overflow: 'hidden',
-                      clip: 'rect(0 0 0 0)',
-                    }}
-                  >
+                  <Box component="span" sx={visuallyHiddenSx}>
                     {`Day ${dayNumber}: `}
                   </Box>
                 )}

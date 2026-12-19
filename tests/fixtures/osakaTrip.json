@@ -1,0 +1,76 @@
+{
+  "itinerary": {
+    "overview": "Two days in Osaka, with a day trip to Nara.",
+    "days": [
+      {
+        "id": "d1",
+        "dayNumber": 1,
+        "prefecture": "Osaka",
+        "title": "Castle and street food",
+        "slots": [
+          {
+            "id": "d1-morning",
+            "period": "morning",
+            "area": "Chuo Ward",
+            "travel": "Take the JR Osaka Loop Line to Osakajokoen Station, about 10 minutes.",
+            "items": [
+              {
+                "id": "p1",
+                "place": "Osaka Castle",
+                "note": "Climb the main tower for views over the park.",
+                "station": "Osakajokoen (JR Osaka Loop Line)"
+              },
+              {
+                "id": "p2",
+                "place": "Nishinomaru Garden",
+                "note": "Lawns below the castle walls.",
+                "station": "Osakajokoen (JR Osaka Loop Line)"
+              }
+            ]
+          },
+          {
+            "id": "d1-evening",
+            "period": "evening",
+            "area": "Namba",
+            "travel": "Take the Midosuji Line to Namba Station, about 10 minutes.",
+            "items": [
+              {
+                "id": "p3",
+                "place": "Dotonbori",
+                "note": "Neon signs and takoyaki stalls along the canal.",
+                "station": "Namba (Midosuji Line)"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "d2",
+        "dayNumber": 2,
+        "prefecture": "Osaka",
+        "dayTrip": "Nara",
+        "title": "Deer and temples",
+        "slots": [
+          {
+            "id": "d2-morning",
+            "period": "morning",
+            "area": "Nara Park",
+            "travel": "Take the Kintetsu-Nara Line from Osaka-Namba to Kintetsu-Nara, about 40 minutes.",
+            "items": [
+              {
+                "id": "p4",
+                "place": "Todai-ji",
+                "note": "The great bronze Buddha.",
+                "station": "Kintetsu-Nara (Kintetsu-Nara Line)"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "tips": [
+      { "title": "Transport", "text": "Get an ICOCA card for trains and buses." },
+      { "title": "What to wear", "text": "Comfortable shoes that are easy to slip off." }
+    ]
+  }
+}

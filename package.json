@@ -13,6 +13,7 @@
     "test:watch:all:coverage": "test:watch:all --collectCoverage",
     "test:coverage": "cross-env TEST_PATH=/ vitest --watchAll --collectCoverageFrom=$TEST_PATH/**/** --coverage $TEST_PATH",
     "test:all:coverage": "vitest --collectCoverage",
+    "test:e2e": "playwright test",
     "test:staged": "cross-env CI=true vitest --env=jsdom --findRelatedTests",
     "typecheck": "tsc --noEmit",
     "typecheck:watch": "tsc --noEmit --watch",

@@ -20,6 +20,7 @@ import Typography from '@mui/material/Typography';
 import { FC, Fragment, useState } from 'react';
 
 import { COLORS } from '../../config/theme';
+import visuallyHiddenSx from '../../config/visuallyHiddenSx';
 import useItineraryEditor from '../../hooks/useItineraryEditor/useItineraryEditor';
 import useRefineDay from '../../hooks/useRefineDay/useRefineDay';
 import useSnackbar from '../../hooks/useSnackbar/useSnackbar';
@@ -48,15 +49,6 @@ const PERIOD_ICONS: Record<SlotPeriod, typeof SvgIcon> = {
   afternoon: WbSunnyOutlinedIcon,
   evening: NightsStayOutlinedIcon,
 };
-
-const visuallyHiddenSx = {
-  position: 'absolute',
-  width: 1,
-  height: 1,
-  overflow: 'hidden',
-  clip: 'rect(0 0 0 0)',
-  whiteSpace: 'nowrap',
-} as const;
 
 const actionSx = { width: 36, height: 36, color: 'text.secondary' };
 
