@@ -113,7 +113,7 @@ const useTripDetailsComponentLogic = ({
       await postSaveTrip(buildSaveTripRequest(tripDetailsFormValue), token);
       setCleanItinerary(itinerary);
       navigate('/trips');
-    } catch (error) {
+    } catch {
       openSnackbar({
         severity: 'error',
         description: 'There was an error saving your trip. Please try again.',

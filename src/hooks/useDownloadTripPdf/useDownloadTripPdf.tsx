@@ -38,7 +38,7 @@ const useDownloadTripPdf = (): {
         link.download = fileName;
         link.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-      } catch (error) {
+      } catch {
         openSnackbar({
           severity: 'error',
           description: "We couldn't create the PDF. Please try again.",

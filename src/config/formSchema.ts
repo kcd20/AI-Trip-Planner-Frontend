@@ -1,6 +1,6 @@
 import dayjs, { Dayjs } from 'dayjs';
 import isNaN from 'lodash/isNaN';
-import { z } from 'zod/v4';
+import { z } from 'zod';
 
 const zodDay = z.custom<Dayjs>((val) => val instanceof dayjs, 'Invalid date');
 // Please enter the length of your trip.

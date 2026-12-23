@@ -24,6 +24,7 @@
     "@hookform/resolvers": "^5.1.1",
     "@mui/icons-material": "^5.14.7",
     "@mui/material": "^7.0.1",
+    "@mui/system": "^7.3.11",
     "@mui/x-date-pickers": "^7.28.2",
     "@playwright/test": "^1.55.1",
     "@react-pdf/renderer": "^4.3.0",
@@ -41,12 +42,12 @@
     "react-hook-form": "^7.53.0",
     "react-loader-spinner": "^6.1.6",
     "react-markdown": "^10.1.0",
-    "react-router-dom": "6.30.6",
-    "storybook": "^8.6.20",
+    "react-router-dom": "^7.18.8",
+    "storybook": "^10.6.11",
     "typescript": "^5.8.3",
     "vite": "^7.3.8",
     "vite-plugin-checker": "^0.9.2",
-    "zod": "^3.25.61"
+    "zod": "^4.6.7"
   },
   "browserslist": {
     "production": [
@@ -61,20 +62,16 @@
     ]
   },
   "devDependencies": {
-    "@storybook/addon-essentials": "^8.6.20",
-    "@storybook/addon-interactions": "^8.6.20",
-    "@storybook/addon-onboarding": "^8.6.20",
-    "@storybook/addon-webpack5-compiler-swc": "^3.0.0",
-    "@storybook/react": "^8.6.20",
-    "@storybook/react-webpack5": "^8.6.20",
+    "@storybook/addon-onboarding": "^10.6.11",
+    "@storybook/react-vite": "^10.6.11",
     "@types/jest": "^29.5.3",
     "@types/lodash": "^4.14.191",
     "@types/node": "^22.15.29",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "@typescript-eslint/eslint-plugin": "^6.1.0",
-    "@typescript-eslint/parser": "^6.1.0",
-    "@vitest/coverage-v8": "^3.2.7",
+    "@typescript-eslint/eslint-plugin": "^8.77.0",
+    "@typescript-eslint/parser": "^8.77.0",
+    "@vitest/coverage-v8": "^4.1.12",
     "eslint": "^8.26.0",
     "eslint-config-airbnb": "^19.0.4",
     "eslint-config-prettier": "^9.1.0",
@@ -84,12 +81,12 @@
     "eslint-plugin-jsx-a11y": "^6.6.1",
     "eslint-plugin-prettier": "^5.0.0",
     "eslint-plugin-react-hooks": "^4.6.0",
-    "eslint-plugin-storybook": "^0.6.13",
+    "eslint-plugin-storybook": "^10.6.11",
     "eslint-plugin-testing-library": "^5.9.1",
     "jsdom": "^24.0.0",
-    "knip": "^5.59.1",
+    "knip": "^6.57.0",
     "prettier": "^3.0.0",
-    "vitest": "^3.2.7"
+    "vitest": "^4.1.12"
   },
   "overrides": {
     "@storybook/core-server": {
@@ -105,12 +102,10 @@
   "resolutions": {
     "esbuild": "^0.25.0",
     "form-data": "4.0.7",
-    "brace-expansion": "1.1.22",
     "qs": "6.17.2",
-    "@remix-run/router": "1.23.4",
-    "glob": "10.5.0",
     "js-yaml": "4.3.3",
     "**/styled-components/postcss": "^8.5.23",
-    "**/@typescript-eslint/typescript-estree/minimatch": "9.0.9"
+    "vite": "^7.3.8",
+    "**/@joshwooding/vite-plugin-react-docgen-typescript/glob/minimatch": "^11.0.8"
   }
 }
