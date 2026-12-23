@@ -106,6 +106,6 @@
     "js-yaml": "4.3.3",
     "**/styled-components/postcss": "^8.5.23",
     "vite": "^7.3.8",
-    "**/@joshwooding/vite-plugin-react-docgen-typescript/glob/minimatch": "^11.0.8"
+    "**/@joshwooding/vite-plugin-react-docgen-typescript/glob": "^14.0.6"
   }
 }
